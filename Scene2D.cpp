@@ -3,6 +3,7 @@
 Scene2D::Scene2D(float extent, float heightScale)
     : extent(extent), heightScale(heightScale) {}
 
+// ******does not account for interference yet******
 WaveFunction2D& Scene2D::AddWaveFunction(int columns, int rows) {
     waveFunctions.push_back(std::make_unique<WaveFunction2D>(columns, rows, extent));
     return *waveFunctions.back();

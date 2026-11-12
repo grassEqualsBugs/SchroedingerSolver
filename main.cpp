@@ -16,6 +16,7 @@ int main() {
     {
         Scene2D scene(extent);
         scene.AddWaveFunction().InitializeGaussian(0.9);
+        scene.AddWaveFunction().InitializeGaussian(0.9, {2, 0});
         int frames = 0;
 
         while (!WindowShouldClose()) {

@@ -5,6 +5,7 @@
 Scene1D::Scene1D(float extent, float heightScale)
     : extent(extent), heightScale(heightScale) {}
 
+// ******does not account for interference yet******
 WaveFunction1D& Scene1D::AddWaveFunction(int sampleCount) {
     waveFunctions.push_back(std::make_unique<WaveFunction1D>(sampleCount, extent));
     return *waveFunctions.back();
