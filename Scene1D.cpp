@@ -1,0 +1,52 @@
+#include "include/Scene1D.hpp"
+#include <algorithm>
+#include <cmath>
+
+Scene1D::Scene1D(float extent, float heightScale)
+    : extent(extent), heightScale(heightScale) {}
+
+WaveFunction1D& Scene1D::AddWaveFunction(int sampleCount) {
+    waveFunctions.push_back(std::make_unique<WaveFunction1D>(sampleCount, extent));
+    return *waveFunctions.back();
+}
+
+void Scene1D::Update() {
+    camera.target = {0.0f, -heightScale / 2.0f};
+    camera.offset = {GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f};
+    camera.zoom = std::min((GetScreenWidth() - 120.0f) / (2.0f * extent),
+                           (GetScreenHeight() - 120.0f) / heightScale);
+}
+
+void Scene1D::DrawGrid() {
+    Color grid = {115, 115, 115, 255};
+    Color axis = {115, 115, 115, 255};
+    float thickness = 1.0f / camera.zoom;
+    for (int x = static_cast<int>(std::ceil(-extent)); x <= extent; x++) {
+        DrawLineEx({static_cast<float>(x), 0}, {static_cast<float>(x), -heightScale}, thickness, grid);
+    }
+    for (int i = 0; i <= 4; i++) {
+        float y = -heightScale * i / 4.0f;
+        DrawLineEx({-extent, y}, {extent, y}, thickness, grid);
+    }
+    DrawLineEx({-extent, 0}, {extent, 0}, 1.5f / camera.zoom, axis);
+    DrawLineEx({0, 0}, {0, -heightScale}, 1.5f / camera.zoom, axis);
+}
+
+void Scene1D::Draw() {
+    BeginMode2D(camera);
+    DrawGrid();
+    for (auto& waveFunction : waveFunctions) waveFunction->Draw(heightScale, 2.5f / camera.zoom);
+    EndMode2D();
+
+    Color label = {115, 115, 115, 255};
+    for (int x = static_cast<int>(std::ceil(-extent / 2.0f)) * 2; x <= extent; x += 2) {
+        Vector2 p = GetWorldToScreen2D({static_cast<float>(x), 0}, camera);
+        const char* text = TextFormat("%d", x);
+        DrawText(text, static_cast<int>(p.x) - MeasureText(text, 16) / 2, static_cast<int>(p.y) + 10, 16, label);
+    }
+    for (int i = 1; i <= 4; i++) {
+        Vector2 p = GetWorldToScreen2D({-extent, -heightScale * i / 4.0f}, camera);
+        const char* text = TextFormat("%.2f", i / 4.0f);
+        DrawText(text, static_cast<int>(p.x) - MeasureText(text, 16) - 12, static_cast<int>(p.y) - 8, 16, label);
+    }
+}

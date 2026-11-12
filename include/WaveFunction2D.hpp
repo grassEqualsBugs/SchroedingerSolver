@@ -4,12 +4,12 @@
 #include <complex>
 #include <vector>
 
-class WaveFunction {
+class WaveFunction2D {
 public:
-    WaveFunction(int columns, int rows, float extent);
-    ~WaveFunction();
-    WaveFunction(const WaveFunction&) = delete;
-    WaveFunction& operator=(const WaveFunction&) = delete;
+    WaveFunction2D(int columns, int rows, float extent);
+    ~WaveFunction2D();
+    WaveFunction2D(const WaveFunction2D&) = delete;
+    WaveFunction2D& operator=(const WaveFunction2D&) = delete;
 
     void InitializeGaussian();
     void InitializeGaussian(double sigma);

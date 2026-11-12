@@ -1,30 +1,30 @@
-#include "include/WaveFunction.hpp"
+#include "include/WaveFunction2D.hpp"
 #include "include/rlgl.h"
 #include <algorithm>
 #include <cmath>
 
-WaveFunction::WaveFunction(int columns, int rows, float extent)
+WaveFunction2D::WaveFunction2D(int columns, int rows, float extent)
     : columns(columns), rows(rows), extent(extent) {
     samples.resize(static_cast<size_t>(columns) * rows);
 }
 
-WaveFunction::~WaveFunction() {
+WaveFunction2D::~WaveFunction2D() {
     if (meshLoaded) UnloadModel(model);
 }
 
-Vector2 WaveFunction::GetPosition(int x, int y) {
+Vector2 WaveFunction2D::GetPosition(int x, int y) {
     return {-extent + 2.0f * extent * x / (columns - 1), -extent + 2.0f * extent * y / (rows - 1)};
 }
 
-void WaveFunction::InitializeGaussian() {
+void WaveFunction2D::InitializeGaussian() {
 	InitializeGaussian(1.2, {0.f, 0.f});
 }
 
-void WaveFunction::InitializeGaussian(double sigma) {
+void WaveFunction2D::InitializeGaussian(double sigma) {
 	InitializeGaussian(sigma, {0.f, 0.f});
 }
 
-void WaveFunction::InitializeGaussian(double sigma, Vector2 center) {
+void WaveFunction2D::InitializeGaussian(double sigma, Vector2 center) {
     std::vector<std::complex<double>> values(samples.size());
     double probability = 0.0;
     for (int y = 0; y < rows; y++) {
@@ -45,20 +45,21 @@ void WaveFunction::InitializeGaussian(double sigma, Vector2 center) {
     double dx = 2.0 * extent / (columns - 1);
     double dy = 2.0 * extent / (rows - 1);
     probability *= dx * dy;
-    for (auto& value : values) value / std::sqrt(probability);
+    for (auto& value : values) value /= std::sqrt(probability);
     SetSamples(values);
 }
 
-void WaveFunction::SetSamples(const std::vector<std::complex<double>>& values) {
+void WaveFunction2D::SetSamples(const std::vector<std::complex<double>>& values) {
     samples = values;
     meshDirty = true;
 }
 
-std::vector<std::complex<double>>& WaveFunction::GetSamples() {
+std::vector<std::complex<double>>& WaveFunction2D::GetSamples() {
+    meshDirty = true;
     return samples;
 }
 
-void WaveFunction::LoadMesh() {
+void WaveFunction2D::LoadMesh() {
 	Mesh mesh = {};
     mesh.vertexCount = columns * rows;
     mesh.triangleCount = 2 * (columns - 1) * (rows - 1);
@@ -83,7 +84,7 @@ void WaveFunction::LoadMesh() {
     meshLoaded = true;
 }
 
-void WaveFunction::UpdateMesh() {
+void WaveFunction2D::UpdateMesh() {
     if (!meshLoaded) LoadMesh();
 
     double peak = 0.0;
@@ -110,7 +111,7 @@ void WaveFunction::UpdateMesh() {
     meshDirty = false;
 }
 
-void WaveFunction::Draw(float heightScale, bool wireframe) {
+void WaveFunction2D::Draw(float heightScale, bool wireframe) {
     if (meshDirty) UpdateMesh();
     rlDisableBackfaceCulling();
     if (wireframe) {

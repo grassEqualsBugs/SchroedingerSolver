@@ -1,0 +1,23 @@
+#pragma once
+
+#include "OrbitCamera.hpp"
+#include "WaveFunction2D.hpp"
+#include <memory>
+#include <vector>
+
+class Scene2D {
+public:
+    Scene2D(float extent = 8.0f, float heightScale = 6.0f);
+    WaveFunction2D& AddWaveFunction(int columns = 129, int rows = 129);
+    void Update();
+    void Draw();
+
+private:
+    void DrawGrid();
+
+    float extent;
+    float heightScale;
+    bool wireframe = true;
+    OrbitCamera orbit;
+    std::vector<std::unique_ptr<WaveFunction2D>> waveFunctions;
+};
