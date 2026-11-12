@@ -16,7 +16,15 @@ Vector2 WaveFunction::GetPosition(int x, int y) {
     return {-extent + 2.0f * extent * x / (columns - 1), -extent + 2.0f * extent * y / (rows - 1)};
 }
 
-void WaveFunction::InitializeGaussian(Vector2 center, double sigma) {
+void WaveFunction::InitializeGaussian() {
+	InitializeGaussian(1.2, {0.f, 0.f});
+}
+
+void WaveFunction::InitializeGaussian(double sigma) {
+	InitializeGaussian(sigma, {0.f, 0.f});
+}
+
+void WaveFunction::InitializeGaussian(double sigma, Vector2 center) {
     std::vector<std::complex<double>> values(samples.size());
     double probability = 0.0;
     for (int y = 0; y < rows; y++) {

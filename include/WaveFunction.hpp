@@ -11,7 +11,9 @@ public:
     WaveFunction(const WaveFunction&) = delete;
     WaveFunction& operator=(const WaveFunction&) = delete;
 
-    void InitializeGaussian(Vector2 center = {0.0f, 0.0f}, double sigma = 1.2);
+    void InitializeGaussian();
+    void InitializeGaussian(double sigma);
+    void InitializeGaussian(double sigma, Vector2 center);
     void SetSamples(const std::vector<std::complex<double>>& values);
     std::vector<std::complex<double>>& GetSamples();
     Vector2 GetPosition(int x, int y);

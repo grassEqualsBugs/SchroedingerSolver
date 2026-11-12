@@ -34,8 +34,7 @@ void DrawScene() {
 }
 
 int main(int argc, char** argv) {
-    const char* screenshot = (argc == 3 && std::strcmp(argv[1], "--screenshot") == 0)
-                                 ? argv[2] : nullptr;
+    const char* screenshot = (argc == 3 && std::strcmp(argv[1], "--screenshot") == 0) ? argv[2] : nullptr;
     SetConfigFlags(FLAG_VSYNC_HINT | FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE);
     SetWindowMinSize(640, 400);
@@ -43,7 +42,7 @@ int main(int argc, char** argv) {
     bool screenshotSaved = true;
     {
         WaveFunction waveFunction(129, 129, extent);
-        waveFunction.InitializeGaussian();
+        waveFunction.InitializeGaussian(0.9);
         bool wireframe = true;
         OrbitCamera orbit;
         int frames = 0;
