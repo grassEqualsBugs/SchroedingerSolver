@@ -1,5 +1,6 @@
 #include "include/raylib.h"
 #include "include/OrbitCamera.hpp"
+#include "include/WaveFunction.hpp"
 #include <cstring>
 
 const int WINDOW_WIDTH = 1280;
@@ -39,38 +40,39 @@ int main(int argc, char** argv) {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE);
     SetWindowMinSize(640, 400);
     SetTargetFPS(60);
-    OrbitCamera orbit;
-    int frames = 0;
+    bool screenshotSaved = true;
+    {
+        WaveFunction waveFunction(129, 129, extent);
+        waveFunction.InitializeGaussian();
+        bool wireframe = true;
+        OrbitCamera orbit;
+        int frames = 0;
 
-    while (!WindowShouldClose()) {
-        orbit.Update();
-        Camera3D camera = orbit.GetCamera();
+        while (!WindowShouldClose()) {
+            orbit.Update();
+            if (IsKeyPressed(KEY_W)) wireframe = !wireframe;
+            Camera3D camera = orbit.GetCamera();
 
-        BeginDrawing();
-        ClearBackground({18, 22, 29, 255});
-        BeginMode3D(camera);
-        DrawScene();
-        EndMode3D();
+            BeginDrawing();
+            ClearBackground({18, 22, 29, 255});
+            BeginMode3D(camera);
+            DrawScene();
+            waveFunction.Draw(6.0f, wireframe);
+            EndMode3D();
+            Vector2 xLabel = GetWorldToScreen({extent + 0.35f, 0, 0}, camera);
+            Vector2 yLabel = GetWorldToScreen({0, extent + 0.35f, 0}, camera);
+            DrawText("x", static_cast<int>(xLabel.x), static_cast<int>(xLabel.y), 20, {229, 115, 115, 255});
+            DrawText("y", static_cast<int>(yLabel.x), static_cast<int>(yLabel.y), 20, {117, 201, 154, 255});
+            EndDrawing();
 
-        Vector2 xLabel = GetWorldToScreen({extent + 0.35f, 0, 0}, camera);
-        Vector2 yLabel = GetWorldToScreen({0, extent + 0.35f, 0}, camera);
-        DrawText("x", static_cast<int>(xLabel.x), static_cast<int>(xLabel.y), 20,
-                 {229, 115, 115, 255});
-        DrawText("y", static_cast<int>(yLabel.x), static_cast<int>(yLabel.y), 20,
-                 {117, 201, 154, 255});
-        EndDrawing();
-
-        if (screenshot && ++frames == 3) {
-            Image frame = LoadImageFromScreen();
-            bool saved = ExportImage(frame, screenshot);
-            UnloadImage(frame);
-            if (!saved) {
-                CloseWindow();
-                return 1;
+            if (screenshot && ++frames == 3) {
+                Image frame = LoadImageFromScreen();
+                screenshotSaved = ExportImage(frame, screenshot);
+                UnloadImage(frame);
+                break;
             }
-            break;
         }
     }
     CloseWindow();
-    return 0;
+    return screenshotSaved ? 0 : 1;
 }
