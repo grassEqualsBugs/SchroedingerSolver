@@ -2,9 +2,10 @@
 #include <algorithm>
 #include <cmath>
 
-WaveFunction1D::WaveFunction1D(int sampleCount, float extent)
-    : sampleCount(sampleCount), extent(extent) {
+WaveFunction1D::WaveFunction1D(int sampleCount, float extent, double mass)
+    : sampleCount(sampleCount), extent(extent), mass(mass) {
     samples.resize(sampleCount);
+    dx = 2.0 * extent / (sampleCount - 1);
 }
 
 double WaveFunction1D::GetPosition(int x) {
@@ -30,7 +31,6 @@ void WaveFunction1D::InitializeGaussian(double sigma, double center) {
         double weight = (x == 0 || x == sampleCount - 1) ? 0.5 : 1.0;
         probability += weight * amplitude * amplitude;
     }
-    double dx = 2.0 * extent / (sampleCount - 1);
     probability *= dx;
     for (auto& value : values) value /= std::sqrt(probability);
     SetSamples(values);
@@ -44,7 +44,12 @@ std::vector<std::complex<double>>& WaveFunction1D::GetSamples() {
     return samples;
 }
 
-void WaveFunction1D::Update(float deltaTime) {
+std::complex<double> WaveFunction1D::Hamiltonian(const std::vector<std::complex<double>>& component, int j, const std::vector<double>& potential) {
+	std::complex<double> secondDeriv = (component[j+1] - 2. * component[j] + component[j-1]) / (dx * dx);
+	return -secondDeriv / (2*mass) + potential[j] * component[j];
+}
+
+void WaveFunction1D::Update(double deltaTime, const std::vector<double>& potential) {
 	for (int x = 0; x < sampleCount; x++) {
 		samples[x] = samples[x] * 0.99;
 	}

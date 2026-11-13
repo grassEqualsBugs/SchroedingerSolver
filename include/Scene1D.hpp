@@ -1,15 +1,21 @@
 #pragma once
 
 #include "WaveFunction1D.hpp"
+#include <functional>
 #include <memory>
 #include <vector>
 
 class Scene1D {
 public:
-    Scene1D(float extent = 8.0f, float heightScale = 6.0f);
+    Scene1D(float extent = 8.0f, float heightScale = 6.0f, int sampleCount = 513);
     ~Scene1D();
-    WaveFunction1D& AddWaveFunction(int sampleCount = 513);
-    void Update(float deltaTime);
+    WaveFunction1D& AddWaveFunction(double mass = 1);
+    void SetPotential(const std::function<double(double)>& functionOfPosition);
+    void SetSquareWellPotential(double center, double width, double wallHeight);
+    // V(x) = strength * (x - center)^2 / 2
+    void SetHarmonicPotential(double center, double strength);
+    void SetFreePotential();
+    void Update(double deltaTime);
     void Draw();
 
 private:
@@ -18,6 +24,8 @@ private:
     Font font = {};
     float extent;
     float heightScale;
+    int sampleCount;
+    std::vector<double> potential;
     Camera2D camera = {};
     std::vector<std::unique_ptr<WaveFunction1D>> waveFunctions;
 };

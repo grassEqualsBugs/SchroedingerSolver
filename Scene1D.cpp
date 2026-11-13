@@ -2,8 +2,10 @@
 #include <algorithm>
 #include <cmath>
 
-Scene1D::Scene1D(float extent, float heightScale)
-    : extent(extent), heightScale(heightScale) {
+Scene1D::Scene1D(float extent, float heightScale, int sampleCount)
+    : extent(extent), heightScale(heightScale), sampleCount(sampleCount) {
+    potential.resize(sampleCount);
+    SetFreePotential();
     font = LoadFontEx(TextFormat("%sassets/fonts/DejaVuSans.ttf", GetApplicationDirectory()), 48, nullptr, 0);
     SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
 }
@@ -13,18 +15,42 @@ Scene1D::~Scene1D() {
 }
 
 // ******does not account for interference yet******
-WaveFunction1D& Scene1D::AddWaveFunction(int sampleCount) {
-    waveFunctions.push_back(std::make_unique<WaveFunction1D>(sampleCount, extent));
+WaveFunction1D& Scene1D::AddWaveFunction(double mass) {
+    waveFunctions.push_back(std::make_unique<WaveFunction1D>(sampleCount, extent, mass));
     return *waveFunctions.back();
 }
 
-void Scene1D::Update(float deltaTime) {
+void Scene1D::SetPotential(const std::function<double(double)>& functionOfPosition) {
+    for (int j = 0; j < sampleCount; j++) {
+        double x = -extent + 2.0 * extent * j / (sampleCount - 1);
+        potential[j] = functionOfPosition(x);
+    }
+}
+
+void Scene1D::SetSquareWellPotential(double center, double width, double wallHeight) {
+    SetPotential([center, width, wallHeight](double x) {
+        return std::abs(x - center) < width / 2.0 ? 0.0 : wallHeight;
+    });
+}
+
+void Scene1D::SetHarmonicPotential(double center, double strength) {
+    SetPotential([center, strength](double x) {
+        double displacement = x - center;
+        return 0.5 * strength * displacement * displacement;
+    });
+}
+
+void Scene1D::SetFreePotential() {
+    SetPotential([](double) { return 0.0; });
+}
+
+void Scene1D::Update(double deltaTime) {
     camera.target = {0.0f, -heightScale / 2.0f};
     camera.offset = {GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f};
     camera.zoom = std::min((GetScreenWidth() - 120.0f) / (2.0f * extent),
                            (GetScreenHeight() - 120.0f) / heightScale);
     for (int i = 0; i < waveFunctions.size(); i++) {
-    	waveFunctions[i]->Update(deltaTime);
+        waveFunctions[i]->Update(deltaTime, potential);
     }
 }
 

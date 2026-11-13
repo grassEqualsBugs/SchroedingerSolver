@@ -1,5 +1,4 @@
 #include "include/raylib.h"
-#include "include/Scene2D.hpp"
 #include "include/Scene1D.hpp"
 #include <cstring>
 
@@ -15,8 +14,11 @@ int main() {
     SetTargetFPS(60);
     bool screenshotSaved = true;
     {
+
         Scene1D scene(extent, 12.f);
         scene.AddWaveFunction().InitializeGaussian(0.9);
+        scene.SetFreePotential();
+
         while (!WindowShouldClose()) {
             scene.Update(1.f / 60);
 
@@ -25,6 +27,7 @@ int main() {
             scene.Draw();
             EndDrawing();
         }
+
     }
     CloseWindow();
 }
