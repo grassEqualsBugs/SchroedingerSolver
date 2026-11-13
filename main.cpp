@@ -15,7 +15,7 @@ int main() {
     SetTargetFPS(60);
     bool screenshotSaved = true;
     {
-        Scene2D scene(extent);
+        Scene2D scene(extent, 12.f);
         scene.AddWaveFunction().InitializeGaussian(0.9);
         while (!WindowShouldClose()) {
             scene.Update();

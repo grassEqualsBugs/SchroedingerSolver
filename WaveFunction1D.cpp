@@ -46,11 +46,11 @@ std::vector<std::complex<double>>& WaveFunction1D::GetSamples() {
 
 void WaveFunction1D::Draw(float heightScale, float thickness) {
     double peak = 0.0;
-    for (const auto& value : samples) peak = std::max(peak, std::abs(value));
+    for (const auto& value : samples) peak = std::max(peak, std::norm(value));
 
     for (int x = 0; x < sampleCount - 1; x++) {
-        double left = std::abs(samples[x]);
-        double right = std::abs(samples[x + 1]);
+        double left = std::norm(samples[x]);
+        double right = std::norm(samples[x + 1]);
         float fraction = peak > 0.0 ? static_cast<float>((left + right) / (2.0 * peak)) : 0.0f;
         Color color = ColorFromHSV(230.f * (1 - fraction), 0.7f, 0.45f + 0.55f * fraction);
         Vector2 a = {static_cast<float>(GetPosition(x)), -static_cast<float>(left) * heightScale};

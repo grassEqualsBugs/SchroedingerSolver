@@ -88,13 +88,13 @@ void WaveFunction2D::UpdateMesh() {
     if (!meshLoaded) LoadMesh();
 
     double peak = 0.0;
-    for (const auto& value : samples) peak = std::max(peak, std::abs(value));
+    for (const auto& value : samples) peak = std::max(peak, std::norm(value));
     Mesh& mesh = model.meshes[0];
     for (int y = 0; y < rows; y++) {
         for (int x = 0; x < columns; x++) {
             int i = y * columns + x;
             Vector2 position = GetPosition(x, y);
-            double waveValue = std::abs(samples[i]);
+            double waveValue = std::norm(samples[i]);
             mesh.vertices[3 * i] = position.x;
             mesh.vertices[3 * i + 1] = position.y;
             mesh.vertices[3 * i + 2] = static_cast<float>(waveValue);
