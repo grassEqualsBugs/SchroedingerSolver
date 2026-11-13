@@ -1,7 +1,14 @@
 #include "include/Scene2D.hpp"
 
 Scene2D::Scene2D(float extent, float heightScale)
-    : extent(extent), heightScale(heightScale) {}
+    : extent(extent), heightScale(heightScale) {
+    font = LoadFontEx(TextFormat("%sassets/fonts/DejaVuSans.ttf", GetApplicationDirectory()), 48, nullptr, 0);
+    SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
+}
+
+Scene2D::~Scene2D() {
+    UnloadFont(font);
+}
 
 // ******does not account for interference yet******
 WaveFunction2D& Scene2D::AddWaveFunction(int columns, int rows) {
@@ -16,8 +23,8 @@ void Scene2D::Update() {
 
 void Scene2D::DrawGrid() {
     const Color plane = {30, 30, 30, 255};
-    const Color grid = {115, 115, 115, 255};
-    const Color border = {115, 115, 115, 255};
+    const Color grid = {40, 40, 40, 255};
+    const Color border = {40, 40, 40, 255};
     const Color axis = {230, 230, 230, 255};
     Vector3 a = {-extent, -extent, -0.01f};
     Vector3 b = { extent, -extent, -0.01f};
@@ -49,6 +56,6 @@ void Scene2D::Draw() {
     Vector2 xLabel = GetWorldToScreen({extent + 0.35f, 0, 0}, camera);
     Vector2 yLabel = GetWorldToScreen({0, extent + 0.35f, 0}, camera);
     Color textColor = {115, 115, 115, 255};
-    DrawText("x", static_cast<int>(xLabel.x), static_cast<int>(xLabel.y), 20, textColor);
-    DrawText("y", static_cast<int>(yLabel.x), static_cast<int>(yLabel.y), 20, textColor);
+    DrawTextEx(font, "x", xLabel, 20, 0, textColor);
+    DrawTextEx(font, "y", yLabel, 20, 0, textColor);
 }

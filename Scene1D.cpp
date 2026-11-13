@@ -3,7 +3,14 @@
 #include <cmath>
 
 Scene1D::Scene1D(float extent, float heightScale)
-    : extent(extent), heightScale(heightScale) {}
+    : extent(extent), heightScale(heightScale) {
+    font = LoadFontEx(TextFormat("%sassets/fonts/DejaVuSans.ttf", GetApplicationDirectory()), 48, nullptr, 0);
+    SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
+}
+
+Scene1D::~Scene1D() {
+    UnloadFont(font);
+}
 
 // ******does not account for interference yet******
 WaveFunction1D& Scene1D::AddWaveFunction(int sampleCount) {
@@ -19,8 +26,8 @@ void Scene1D::Update() {
 }
 
 void Scene1D::DrawGrid() {
-    Color grid = {115, 115, 115, 255};
-    Color axis = {115, 115, 115, 255};
+    Color grid = {40, 40, 40, 255};
+    Color axis = {40, 40, 40, 255};
     float thickness = 1.0f / camera.zoom;
     for (int x = static_cast<int>(std::ceil(-extent)); x <= extent; x++) {
         DrawLineEx({static_cast<float>(x), 0}, {static_cast<float>(x), -heightScale}, thickness, grid);
@@ -43,11 +50,11 @@ void Scene1D::Draw() {
     for (int x = static_cast<int>(std::ceil(-extent / 2.0f)) * 2; x <= extent; x += 2) {
         Vector2 p = GetWorldToScreen2D({static_cast<float>(x), 0}, camera);
         const char* text = TextFormat("%d", x);
-        DrawText(text, static_cast<int>(p.x) - MeasureText(text, 16) / 2, static_cast<int>(p.y) + 10, 16, label);
+        DrawTextEx(font, text, {p.x - MeasureTextEx(font, text, 16, 0).x / 2, p.y + 10}, 16, 0, label);
     }
     for (int i = 1; i <= 4; i++) {
         Vector2 p = GetWorldToScreen2D({-extent, -heightScale * i / 4.0f}, camera);
         const char* text = TextFormat("%.2f", i / 4.0f);
-        DrawText(text, static_cast<int>(p.x) - MeasureText(text, 16) - 12, static_cast<int>(p.y) - 8, 16, label);
+        DrawTextEx(font, text, {p.x - MeasureTextEx(font, text, 16, 0).x - 12, p.y - 8}, 16, 0, label);
     }
 }

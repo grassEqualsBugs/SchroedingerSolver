@@ -1,5 +1,6 @@
 #include "include/raylib.h"
 #include "include/Scene2D.hpp"
+#include "include/Scene1D.hpp"
 #include <cstring>
 
 const int WINDOW_WIDTH = 1280;
@@ -16,7 +17,6 @@ int main() {
     {
         Scene2D scene(extent);
         scene.AddWaveFunction().InitializeGaussian(0.9);
-        scene.AddWaveFunction().InitializeGaussian(0.9, {2, 0});
         while (!WindowShouldClose()) {
             scene.Update();
 
