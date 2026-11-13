@@ -16,7 +16,7 @@ WaveFunction2D& Scene2D::AddWaveFunction(int columns, int rows) {
     return *waveFunctions.back();
 }
 
-void Scene2D::Update() {
+void Scene2D::Update(double dt) {
     orbit.Update();
     if (IsKeyPressed(KEY_W)) wireframe = !wireframe;
     if (!simulationControls.Update(waveFunctions)) return;

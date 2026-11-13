@@ -11,7 +11,7 @@ public:
     Scene2D(float extent = 8.0f, float heightScale = 6.0f);
     ~Scene2D();
     WaveFunction2D& AddWaveFunction(int columns = 129, int rows = 129);
-    void Update();
+    void Update(double dt);
     void Draw();
 
 private:
