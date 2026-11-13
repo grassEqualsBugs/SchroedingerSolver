@@ -18,11 +18,14 @@ WaveFunction1D& Scene1D::AddWaveFunction(int sampleCount) {
     return *waveFunctions.back();
 }
 
-void Scene1D::Update() {
+void Scene1D::Update(float deltaTime) {
     camera.target = {0.0f, -heightScale / 2.0f};
     camera.offset = {GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f};
     camera.zoom = std::min((GetScreenWidth() - 120.0f) / (2.0f * extent),
                            (GetScreenHeight() - 120.0f) / heightScale);
+    for (int i = 0; i < waveFunctions.size(); i++) {
+    	waveFunctions[i]->Update(deltaTime);
+    }
 }
 
 void Scene1D::DrawGrid() {

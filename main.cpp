@@ -15,10 +15,10 @@ int main() {
     SetTargetFPS(60);
     bool screenshotSaved = true;
     {
-        Scene2D scene(extent, 12.f);
+        Scene1D scene(extent, 12.f);
         scene.AddWaveFunction().InitializeGaussian(0.9);
         while (!WindowShouldClose()) {
-            scene.Update();
+            scene.Update(1.f / 60);
 
             BeginDrawing();
             ClearBackground({20, 20, 20, 255});

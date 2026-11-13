@@ -14,6 +14,7 @@ public:
     void SetSamples(const std::vector<std::complex<double>>& values);
     std::vector<std::complex<double>>& GetSamples();
     double GetPosition(int x);
+    void Update(float deltaTime);
     void Draw(float heightScale = 6.0f, float thickness = 0.03f);
 
 private:

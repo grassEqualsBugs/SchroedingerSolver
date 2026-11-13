@@ -44,6 +44,12 @@ std::vector<std::complex<double>>& WaveFunction1D::GetSamples() {
     return samples;
 }
 
+void WaveFunction1D::Update(float deltaTime) {
+	for (int x = 0; x < sampleCount; x++) {
+		samples[x] = samples[x] * 0.99;
+	}
+}
+
 void WaveFunction1D::Draw(float heightScale, float thickness) {
     double peak = 0.0;
     for (const auto& value : samples) peak = std::max(peak, std::norm(value));

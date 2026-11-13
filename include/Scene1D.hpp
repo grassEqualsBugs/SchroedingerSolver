@@ -9,7 +9,7 @@ public:
     Scene1D(float extent = 8.0f, float heightScale = 6.0f);
     ~Scene1D();
     WaveFunction1D& AddWaveFunction(int sampleCount = 513);
-    void Update();
+    void Update(float deltaTime);
     void Draw();
 
 private:
