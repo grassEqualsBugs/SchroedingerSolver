@@ -14,7 +14,6 @@ Camera3D OrbitCamera::GetCamera() const {
 }
 
 void OrbitCamera::Update() {
-    if (IsKeyPressed(KEY_R)) *this = OrbitCamera{};
     if (IsKeyPressed(KEY_T)) {
         yaw = 0.0f;
         pitch = PI / 2.0f - 0.001f;

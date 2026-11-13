@@ -1,5 +1,5 @@
 #include "include/raylib.h"
-#include "include/Scene1D.hpp"
+#include "include/Scene2D.hpp"
 #include <cstring>
 
 const int WINDOW_WIDTH = 1280;
@@ -15,12 +15,13 @@ int main() {
     bool screenshotSaved = true;
     {
 
-        Scene1D scene(extent, 12.f);
+        Scene2D scene(extent, 12.f);
         scene.AddWaveFunction().InitializeGaussian(0.9);
-        scene.SetFreePotential();
+        // scene.SetFreePotential();
 
         while (!WindowShouldClose()) {
-            scene.Update(1.f / 60);
+        	scene.Update();
+            // scene.Update(1.f/60);
 
             BeginDrawing();
             ClearBackground({20, 20, 20, 255});

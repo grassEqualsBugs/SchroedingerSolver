@@ -44,13 +44,15 @@ void Scene1D::SetFreePotential() {
     SetPotential([](double) { return 0.0; });
 }
 
-void Scene1D::Update(double deltaTime) {
+void Scene1D::Update(double dt) {
     camera.target = {0.0f, -heightScale / 2.0f};
     camera.offset = {GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f};
     camera.zoom = std::min((GetScreenWidth() - 120.0f) / (2.0f * extent),
                            (GetScreenHeight() - 120.0f) / heightScale);
+    if (!simulationControls.Update(waveFunctions)) return;
+
     for (int i = 0; i < waveFunctions.size(); i++) {
-        waveFunctions[i]->Update(deltaTime, potential);
+        waveFunctions[i]->Update(dt, potential);
     }
 }
 
@@ -86,4 +88,6 @@ void Scene1D::Draw() {
         const char* text = TextFormat("%.2f", i / 4.0f);
         DrawTextEx(font, text, {p.x - MeasureTextEx(font, text, 16, 0).x - 12, p.y - 8}, 16, 0, label);
     }
+
+    simulationControls.Draw(font);
 }

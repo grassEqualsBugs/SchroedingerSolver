@@ -1,6 +1,7 @@
 #pragma once
 
 #include "OrbitCamera.hpp"
+#include "SimulationControls.hpp"
 #include "WaveFunction2D.hpp"
 #include <memory>
 #include <vector>
@@ -21,5 +22,6 @@ private:
     float heightScale;
     bool wireframe = false;
     OrbitCamera orbit;
+    SimulationControls simulationControls;
     std::vector<std::unique_ptr<WaveFunction2D>> waveFunctions;
 };

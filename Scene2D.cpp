@@ -19,6 +19,7 @@ WaveFunction2D& Scene2D::AddWaveFunction(int columns, int rows) {
 void Scene2D::Update() {
     orbit.Update();
     if (IsKeyPressed(KEY_W)) wireframe = !wireframe;
+    if (!simulationControls.Update(waveFunctions)) return;
 }
 
 void Scene2D::DrawGrid() {
@@ -58,4 +59,6 @@ void Scene2D::Draw() {
     Color textColor = {115, 115, 115, 255};
     DrawTextEx(font, "x", xLabel, 20, 0, textColor);
     DrawTextEx(font, "y", yLabel, 20, 0, textColor);
+
+    simulationControls.Draw(font);
 }

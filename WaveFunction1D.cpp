@@ -44,12 +44,18 @@ std::vector<std::complex<double>>& WaveFunction1D::GetSamples() {
     return samples;
 }
 
+// Hamiltonian approximation and algorithm for solving TDSE is from https://www.researchgate.net/publication/253168396_A_fast_explicit_algorithm_for_the_time-dependent_Schrodinger_equation
+// Used in the two functions below (Hamiltonian and Update)
+
 std::complex<double> WaveFunction1D::Hamiltonian(const std::vector<std::complex<double>>& component, int j, const std::vector<double>& potential) {
 	std::complex<double> secondDeriv = (component[j+1] - 2. * component[j] + component[j-1]) / (dx * dx);
 	return -secondDeriv / (2*mass) + potential[j] * component[j];
 }
 
-void WaveFunction1D::Update(double deltaTime, const std::vector<double>& potential) {
+void WaveFunction1D::Update(double dt, const std::vector<double>& potential) {
+	// std::vector<double> real(sampleCount);
+	// std::vector<double> imag(sampleCount);
+	// real[0] = samples[0].real - 0.5 * dt * Hamiltonian(samples, 0, potential) * samples[0].imag;
 	for (int x = 0; x < sampleCount; x++) {
 		samples[x] = samples[x] * 0.99;
 	}

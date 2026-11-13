@@ -1,5 +1,6 @@
 #pragma once
 
+#include "SimulationControls.hpp"
 #include "WaveFunction1D.hpp"
 #include <functional>
 #include <memory>
@@ -15,7 +16,7 @@ public:
     // V(x) = strength * (x - center)^2 / 2
     void SetHarmonicPotential(double center, double strength);
     void SetFreePotential();
-    void Update(double deltaTime);
+    void Update(double dt);
     void Draw();
 
 private:
@@ -27,5 +28,6 @@ private:
     int sampleCount;
     std::vector<double> potential;
     Camera2D camera = {};
+    SimulationControls simulationControls;
     std::vector<std::unique_ptr<WaveFunction1D>> waveFunctions;
 };
