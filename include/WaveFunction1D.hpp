@@ -1,6 +1,5 @@
 #pragma once
 
-#include "raylib.h"
 #include <complex>
 #include <vector>
 
@@ -8,6 +7,7 @@ class WaveFunction1D {
 public:
     WaveFunction1D(int sampleCount, float extent, double mass);
 
+    void InitializeEvolution(double dt, const std::vector<double>& potential);
     void InitializeGaussian();
     void InitializeGaussian(double sigma);
     void InitializeGaussian(double sigma, double center);
@@ -23,5 +23,8 @@ private:
     double dx;
     double mass;
     std::vector<std::complex<double>> samples;
-    std::complex<double> Hamiltonian(const std::vector<std::complex<double>>& component, int j, const std::vector<double>& potential);
+    std::vector<double> real;
+    std::vector<double> imag;
+    std::vector<double> probabilityDensity;
+    double ApplyHamiltonian(const std::vector<double>& component, int j, const std::vector<double>& potential);
 };

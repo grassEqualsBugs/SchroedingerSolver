@@ -49,7 +49,14 @@ void Scene1D::Update(double dt) {
     camera.offset = {GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f};
     camera.zoom = std::min((GetScreenWidth() - 120.0f) / (2.0f * extent),
                            (GetScreenHeight() - 120.0f) / heightScale);
+    const bool wasStarted = simulationControls.IsStarted();
     if (!simulationControls.Update(waveFunctions)) return;
+
+    if (!wasStarted) {
+        for (const auto& waveFunction : waveFunctions) {
+            waveFunction->InitializeEvolution(dt, potential);
+        }
+    }
 
     for (int i = 0; i < waveFunctions.size(); i++) {
         waveFunctions[i]->Update(dt, potential);

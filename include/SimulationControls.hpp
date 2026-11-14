@@ -29,6 +29,7 @@ public:
         return true;
     }
 
+    bool IsStarted() const { return simulationStarted; }
     void Draw(Font font) const;
 
 private:
