@@ -13,7 +13,7 @@ public:
     std::vector<std::complex<double>>& GetSamples();
     double GetPosition(int x);
     void Update(double dt, const std::vector<double>& potential);
-    void Draw(float heightScale = 6.0f, float thickness = 0.03f);
+    void Draw(float heightScale = 10.f, float thickness = 0.03f);
 
 private:
     int sampleCount;

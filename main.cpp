@@ -18,7 +18,7 @@ int main() {
         if (!controls.IsReady()) {
             exitCode = 1;
         } else {
-            Scene1D scene(extent, 12.f);
+            Scene1D scene(extent);
             WaveFunction1D& waveFunction = scene.AddWaveFunction();
             auto applySettings = [&]{
                 const SimulationSettings& settings = controls.GetSettings();

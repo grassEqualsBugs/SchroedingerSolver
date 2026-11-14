@@ -8,7 +8,7 @@
 
 class Scene1D {
 public:
-    Scene1D(float extent = 8.0f, float heightScale = 6.0f, int sampleCount = 513);
+    Scene1D(float extent = 8.0f, float heightScale = 10.f, int sampleCount = 513);
     ~Scene1D();
     WaveFunction1D& AddWaveFunction(double mass = 1);
     void SetPotential(const std::function<double(double)>& functionOfPosition);

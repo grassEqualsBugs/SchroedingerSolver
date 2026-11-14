@@ -8,7 +8,7 @@
 
 class Scene2D {
 public:
-    Scene2D(float extent = 8.0f, float heightScale = 6.0f);
+    Scene2D(float extent = 8.0f, float heightScale = 10.f);
     ~Scene2D();
     WaveFunction2D& AddWaveFunction(int columns = 129, int rows = 129);
     void Update(double dt);
