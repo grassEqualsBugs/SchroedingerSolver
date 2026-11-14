@@ -20,7 +20,7 @@ int main() {
         scene.SetFreePotential();
 
         while (!WindowShouldClose()) {
-        	scene.Update(1.f/60);
+        	scene.Update(1.f/1100);
 
             BeginDrawing();
             ClearBackground({20, 20, 20, 255});

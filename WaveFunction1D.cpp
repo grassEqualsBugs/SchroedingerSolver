@@ -44,6 +44,9 @@ void WaveFunction1D::InitializeGaussian(double sigma, double center) {
 
 void WaveFunction1D::SetSamples(const std::vector<std::complex<double>>& values) {
     samples = values;
+    for (int i = 0; i < sampleCount; i++) {
+    	probabilityDensity[i] = std::norm(samples[i]);
+    }
 }
 
 std::vector<std::complex<double>>& WaveFunction1D::GetSamples() {
@@ -75,9 +78,8 @@ void WaveFunction1D::InitializeEvolution(double dt, const std::vector<double>& p
 void WaveFunction1D::Update(double dt, const std::vector<double>& potential) {
 	for (int i = 1; i < sampleCount - 1; i++) {
 		double realBeforeUpdate = real[i];
-		// Update R according to dR/dt = HI
 		real[i] += dt * ApplyHamiltonian(imag, i, potential);
-		probabilityDensity[i] = realBeforeUpdate * real[i] + imag[i] * imag[i];
+		probabilityDensity[i] = realBeforeUpdate * real[i] + imag[i] * imag[i]; // E.q. 8b
 	}
 	for (int i = 1; i < sampleCount - 1; i++) {
 		imag[i] -= dt * ApplyHamiltonian(real, i, potential);
@@ -86,7 +88,6 @@ void WaveFunction1D::Update(double dt, const std::vector<double>& potential) {
 
 void WaveFunction1D::Draw(float heightScale, float thickness) {
     double peak = *max_element(probabilityDensity.begin(), probabilityDensity.end());
-
     for (int x = 0; x < sampleCount - 1; x++) {
         double left = probabilityDensity[x];
         double right = probabilityDensity[x+1];
