@@ -85,7 +85,8 @@ void WaveFunction1D::Draw(float heightScale, float thickness) {
         double left = probabilityDensity[x];
         double right = probabilityDensity[x+1];
         float fraction = peak > 0.0 ? static_cast<float>((left + right) / (2.0 * peak)) : 0.0f;
-        Color color = ColorFromHSV(230.f * (1 - fraction), 0.7f, 0.45f + 0.55f * fraction);
+        // Color color = ColorFromHSV(230.f * (1 - fraction), 0.7f, 0.45f + 0.55f * fraction);
+        Color color = WHITE;
         Vector2 a = {static_cast<float>(GetPosition(x)), -static_cast<float>(left) * heightScale};
         Vector2 b = {static_cast<float>(GetPosition(x + 1)), -static_cast<float>(right) * heightScale};
         DrawLineEx(a, b, thickness, color);
