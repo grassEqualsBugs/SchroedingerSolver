@@ -16,11 +16,11 @@ int main() {
     {
 
         Scene1D scene(extent, 12.f);
-        scene.AddWaveFunction().InitializeGaussian(0.9);
+        scene.AddWaveFunction().InitializeGaussian(0.9, -2., 3.);
         scene.SetFreePotential();
 
         while (!WindowShouldClose()) {
-        	for (int i = 0; i < 20; i++) {
+        	for (int i = 0; i < 30; i++) {
         		scene.Update(1.f/1100);
          	}
 

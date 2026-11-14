@@ -8,9 +8,7 @@ public:
     WaveFunction1D(int sampleCount, float extent, double mass);
 
     void InitializeEvolution(double dt, const std::vector<double>& potential);
-    void InitializeGaussian();
-    void InitializeGaussian(double sigma);
-    void InitializeGaussian(double sigma, double center);
+    void InitializeGaussian(double sigma = 1.2, double center = 0.0, double momentum = 0.f);
     void SetSamples(const std::vector<std::complex<double>>& values);
     std::vector<std::complex<double>>& GetSamples();
     double GetPosition(int x);

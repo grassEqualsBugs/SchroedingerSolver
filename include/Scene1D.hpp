@@ -15,7 +15,7 @@ public:
     void SetSquareWellPotential(double center, double width, double wallHeight);
     // V(x) = strength * (x - center)^2 / 2
     void SetHarmonicPotential(double center, double strength);
-    void SetFreePotential();
+    void SetFreePotential(); // particle in a box
     void Update(double dt);
     void Draw();
 

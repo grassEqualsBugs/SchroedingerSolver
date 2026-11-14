@@ -18,21 +18,14 @@ double WaveFunction1D::GetPosition(int x) {
     return -extent + 2.0 * extent * x / (sampleCount - 1);
 }
 
-void WaveFunction1D::InitializeGaussian() {
-    InitializeGaussian(1.2, 0.0);
-}
-
-void WaveFunction1D::InitializeGaussian(double sigma) {
-    InitializeGaussian(sigma, 0.0);
-}
-
-void WaveFunction1D::InitializeGaussian(double sigma, double center) {
+void WaveFunction1D::InitializeGaussian(double sigma, double center, double momentum) {
     std::vector<std::complex<double>> values(sampleCount);
     double probability = 0.0;
     for (int x = 0; x < sampleCount; x++) {
         double distance = (GetPosition(x) - center) / sigma;
         double amplitude = std::exp(-distance * distance / 4.0);
-        values[x] = {amplitude, 0.0};
+        double phase = momentum * (GetPosition(x) - center);
+        values[x] = std::polar(amplitude, phase);
 
         double weight = (x == 0 || x == sampleCount - 1) ? 0.5 : 1.0;
         probability += weight * amplitude * amplitude;
