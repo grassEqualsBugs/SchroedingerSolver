@@ -24,6 +24,7 @@ public:
 
 private:
     void DrawGrid();
+    void DrawPotential();
 
     Font font = {};
     float extent;

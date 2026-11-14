@@ -78,10 +78,31 @@ void Scene1D::DrawGrid() {
     DrawLineEx({0, 0}, {0, -heightScale}, 1.5f / camera.zoom, axis);
 }
 
+void Scene1D::DrawPotential() {
+    double peak = 0.0;
+    for (double value : potential) peak = std::max(peak, std::abs(value));
+
+    const float plotHeight = 0.9f * heightScale;
+    const float thickness = 1.0f / camera.zoom;
+    const Color color = {255, 0, 0, 180};
+    for (int j = 0; j < sampleCount - 1; j++) {
+        float x1 = -extent + 2.0f * extent * j / (sampleCount - 1);
+        float x2 = -extent + 2.0f * extent * (j + 1) / (sampleCount - 1);
+        float y1 = peak > 0.0 ? -plotHeight * static_cast<float>(potential[j] / peak) : 0.0f;
+        float y2 = peak > 0.0 ? -plotHeight * static_cast<float>(potential[j + 1] / peak) : 0.0f;
+        DrawLineEx({x1, y1}, {x2, y2}, thickness, color);
+    }
+    if (peak == 0.0) {
+        DrawLineEx({-extent, 0.0f}, {-extent, -heightScale}, thickness, color);
+        DrawLineEx({extent, 0.0f}, {extent, -heightScale}, thickness, color);
+    }
+}
+
 void Scene1D::Draw() {
     BeginMode2D(camera);
     DrawGrid();
     for (auto& waveFunction : waveFunctions) waveFunction->Draw(heightScale, 2.5f / camera.zoom);
+    DrawPotential();
     EndMode2D();
 
     Color label = {115, 115, 115, 255};
