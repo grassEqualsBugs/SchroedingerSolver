@@ -10,6 +10,9 @@
 #include <cmath>
 
 ControlsWindow::ControlsWindow(float extent) : extent(extent) {
+    settings.box = {-extent, extent};
+    settings.well.bounds = {-extent / 2.0, extent / 2.0};
+    settings.barrier.bounds = {-extent / 16.0, extent / 16.0};
     simulationWindow = glfwGetCurrentContext();
     if (!simulationWindow) return;
 
@@ -89,7 +92,8 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
     ImGui::NewFrame();
     ImGui::SetNextWindowPos(ImVec2(0, 0));
     ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
-    ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
+    ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
+                 ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
     ImGui::BeginDisabled(simulationStarted);
     ImGui::PushItemWidth(-1);
     auto input = [&](const char* label, const char* id, double& value, double step, double minimum, double maximum) {
@@ -100,30 +104,66 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
         actions.settingsChanged |= value != previous;
     };
     input("Sigma", "##sigma", settings.sigma, 0.1, 0.01, extent * 2.0);
-    input("Center", "##center", settings.center, 0.1, -extent, extent);
+    input("Center", "##center", settings.center, 0.1,
+          settings.potential == PotentialType::Box ? settings.box.left : -extent,
+          settings.potential == PotentialType::Box ? settings.box.right : extent);
     input("Initial momentum", "##momentum", settings.momentum, 0.1, -100.0, 100.0);
     ImGui::TextUnformatted("Potential");
-    const char* potentials[] = {"Particle in a box",
-                                "Harmonic oscillator", "Finite square well"};
+    const char* potentials[] = {"Particle in a box", "Harmonic oscillator",
+                                "Finite square well", "Finite barrier (tunneling)"};
     int selected = static_cast<int>(settings.potential);
-    if (ImGui::Combo("##potential", &selected, potentials, 3)) {
+    if (ImGui::Combo("##potential", &selected, potentials, IM_ARRAYSIZE(potentials))) {
         settings.potential = static_cast<PotentialType>(selected);
         actions.settingsChanged = true;
     }
-    ImGui::PopItemWidth();
-    ImGui::EndDisabled();
-
+    auto boundsInput = [&](PotentialBounds& bounds) {
+        if (ImGui::BeginTable("##bounds", 2, ImGuiTableFlags_SizingStretchSame)) {
+            ImGui::TableNextColumn();
+            ImGui::PushItemWidth(-1);
+            input("Left bound", "##left", bounds.left, 0.1, -extent, bounds.right - 0.1);
+            ImGui::PopItemWidth();
+            ImGui::TableNextColumn();
+            ImGui::PushItemWidth(-1);
+            input("Right bound", "##right", bounds.right, 0.1, bounds.left + 0.1, extent);
+            ImGui::PopItemWidth();
+            ImGui::EndTable();
+        }
+    };
+    const char* description = "";
     switch (settings.potential) {
-    case PotentialType::Free:
-        ImGui::TextDisabled("V = 0 for |x| < %.0f, V = \u221e outside", extent);
-        break;
-    case PotentialType::Harmonic:
-        ImGui::TextDisabled("V(x) = x^2 / 2");
-        break;
-    case PotentialType::SquareWell:
-        ImGui::TextDisabled("V = 0 for |x| < %.0f, V = 20 outside", extent / 2.0f);
+    case PotentialType::Box: {
+        boundsInput(settings.box);
+        const double center = std::clamp(settings.center, settings.box.left, settings.box.right);
+        actions.settingsChanged |= center != settings.center;
+        settings.center = center;
+        description = TextFormat("V = 0 for %g < x < %g; V = \u221e outside",
+                                 settings.box.left, settings.box.right);
         break;
     }
+    case PotentialType::Harmonic:
+        input("Strength", "##strength", settings.harmonicStrength, 0.1, 0.0, 1000.0);
+        description = TextFormat("V(x) = %g x^2 / 2", settings.harmonicStrength);
+        break;
+    case PotentialType::SquareWell:
+        boundsInput(settings.well.bounds);
+        input("Well height", "##height", settings.well.height, 1.0, 0.0, 1000.0);
+        description = TextFormat("V = 0 for %g < x < %g; V = %g outside",
+                                 settings.well.bounds.left, settings.well.bounds.right,
+                                 settings.well.height);
+        break;
+    case PotentialType::Barrier:
+        boundsInput(settings.barrier.bounds);
+        input("Barrier height", "##height", settings.barrier.height, 1.0, 0.0, 1000.0);
+        description = TextFormat("V = %g for %g < x < %g; V = 0 outside",
+                                 settings.barrier.height, settings.barrier.bounds.left,
+                                 settings.barrier.bounds.right);
+        break;
+    }
+    ImGui::PopItemWidth();
+    ImGui::EndDisabled();
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextDisabled("%s", description);
+    ImGui::PopTextWrapPos();
     ImGui::Separator();
     if (simulationStarted) {
         actions.restart = ImGui::Button("Restart / Edit", ImVec2(-1, 0));
@@ -134,6 +174,9 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
         actions.start |= !simulationStarted && ImGui::IsKeyPressed(ImGuiKey_Space, false);
         actions.restart |= simulationStarted && ImGui::IsKeyPressed(ImGuiKey_R, false);
     }
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const int contentHeight = static_cast<int>(std::ceil(
+        ImGui::GetCursorPosY() - style.ItemSpacing.y + style.WindowPadding.y));
     ImGui::End();
     ImGui::Render();
     int width, height;
@@ -143,6 +186,12 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
     glClear(GL_COLOR_BUFFER_BIT);
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     glfwSwapBuffers(window);
+    int windowWidth, windowHeight;
+    glfwGetWindowSize(window, &windowWidth, &windowHeight);
+    const int desiredHeight = std::max(240, contentHeight);
+    if (windowHeight != desiredHeight && !glfwGetWindowAttrib(window, GLFW_ICONIFIED)) {
+        glfwSetWindowSize(window, windowWidth, desiredHeight);
+    }
     glfwMakeContextCurrent(simulationWindow);
     return actions;
 }

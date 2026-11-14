@@ -4,7 +4,8 @@
 #include <cmath>
 
 WaveFunction1D::WaveFunction1D(int sampleCount, float extent, double mass)
-    : sampleCount(sampleCount), extent(extent), mass(mass) {
+    : sampleCount(sampleCount), extent(extent), mass(mass),
+      firstInterior(1), lastInterior(sampleCount - 2) {
     samples.resize(sampleCount);
     real.resize(sampleCount);
     imag.resize(sampleCount);
@@ -18,17 +19,25 @@ double WaveFunction1D::GetPosition(int x) {
     return -extent + 2.0 * extent * x / (sampleCount - 1);
 }
 
+void WaveFunction1D::SetBounds(double left, double right) {
+    int first = 1;
+    int last = sampleCount - 2;
+    while (first <= last && GetPosition(first) <= left) ++first;
+    while (last >= first && GetPosition(last) >= right) --last;
+    firstInterior = first;
+    lastInterior = last;
+}
+
 void WaveFunction1D::InitializeGaussian(double sigma, double center, double momentum) {
     std::vector<std::complex<double>> values(sampleCount);
     double probability = 0.0;
-    for (int x = 0; x < sampleCount; x++) {
+    for (int x = firstInterior; x <= lastInterior; x++) {
         double distance = (GetPosition(x) - center) / sigma;
         double amplitude = std::exp(-distance * distance / 4.0);
         double phase = momentum * (GetPosition(x) - center);
         values[x] = std::polar(amplitude, phase); // Problem Set 4, Exercise 4.2.3!!!
 
-        double weight = (x == 0 || x == sampleCount - 1) ? 0.5 : 1.0;
-        probability += weight * amplitude * amplitude;
+        probability += amplitude * amplitude;
     }
     probability *= dx;
     for (auto& value : values) value /= std::sqrt(probability);
@@ -56,25 +65,25 @@ double WaveFunction1D::ApplyHamiltonian(const std::vector<double>& component, in
 
 void WaveFunction1D::InitializeEvolution(double dt, const std::vector<double>& potential) {
 	// Boundary conditions
-	samples[0] = 0;
-	samples[sampleCount - 1] = 0;
 	for (int j = 0; j < sampleCount; j++) {
+		if (j < firstInterior || j > lastInterior) samples[j] = 0.0;
+		probabilityDensity[j] = std::norm(samples[j]);
 		real[j] = samples[j].real();
 		imag[j] = samples[j].imag();
 	}
 	// Stagger real parts by taking half a step back in time (according to dR/dt = HI)
-	for (int j = 1; j < sampleCount - 1; j++) {
+	for (int j = firstInterior; j <= lastInterior; j++) {
 		real[j] -= 0.5 * dt * ApplyHamiltonian(imag, j, potential);
 	}
 }
 
 void WaveFunction1D::Update(double dt, const std::vector<double>& potential) {
-	for (int i = 1; i < sampleCount - 1; i++) {
+	for (int i = firstInterior; i <= lastInterior; i++) {
 		double realBeforeUpdate = real[i];
 		real[i] += dt * ApplyHamiltonian(imag, i, potential);
 		probabilityDensity[i] = realBeforeUpdate * real[i] + imag[i] * imag[i]; // E.q. 8b
 	}
-	for (int i = 1; i < sampleCount - 1; i++) {
+	for (int i = firstInterior; i <= lastInterior; i++) {
 		imag[i] -= dt * ApplyHamiltonian(real, i, potential);
 	}
 }

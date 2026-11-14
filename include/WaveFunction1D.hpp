@@ -7,6 +7,7 @@ class WaveFunction1D {
 public:
     WaveFunction1D(int sampleCount, float extent, double mass);
 
+    void SetBounds(double left, double right);
     void InitializeEvolution(double dt, const std::vector<double>& potential);
     void InitializeGaussian(double sigma = 1.0, double center = 0.0, double momentum = 0.f);
     void SetSamples(const std::vector<std::complex<double>>& values);
@@ -20,6 +21,8 @@ private:
     float extent;
     double dx;
     double mass;
+    int firstInterior;
+    int lastInterior;
     std::vector<std::complex<double>> samples;
     std::vector<double> real;
     std::vector<double> imag;

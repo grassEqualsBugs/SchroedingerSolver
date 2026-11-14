@@ -22,18 +22,23 @@ int main() {
             WaveFunction1D& waveFunction = scene.AddWaveFunction();
             auto applySettings = [&]{
                 const SimulationSettings& settings = controls.GetSettings();
-                waveFunction.InitializeGaussian(settings.sigma, settings.center, settings.momentum);
                 switch (settings.potential) {
-                case PotentialType::Free:
-                    scene.SetFreePotential();
+                case PotentialType::Box:
+                    scene.SetBoxPotential(settings.box.left, settings.box.right);
                     break;
                 case PotentialType::Harmonic:
-                    scene.SetHarmonicPotential(0.0, 1.0);
+                    scene.SetHarmonicPotential(settings.harmonicStrength);
                     break;
                 case PotentialType::SquareWell:
-                    scene.SetSquareWellPotential(0.0, extent, 20.0);
+                    scene.SetSquareWellPotential(settings.well.bounds.left, settings.well.bounds.right,
+                                                 settings.well.height);
+                    break;
+                case PotentialType::Barrier:
+                    scene.SetBarrierPotential(settings.barrier.bounds.left, settings.barrier.bounds.right,
+                                              settings.barrier.height);
                     break;
                 }
+                waveFunction.InitializeGaussian(settings.sigma, settings.center, settings.momentum);
             };
             applySettings();
 

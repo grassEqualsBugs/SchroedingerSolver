@@ -11,11 +11,10 @@ public:
     Scene1D(float extent = 8.0f, float heightScale = 10.f, int sampleCount = 513);
     ~Scene1D();
     WaveFunction1D& AddWaveFunction(double mass = 1);
-    void SetPotential(const std::function<double(double)>& functionOfPosition);
-    void SetSquareWellPotential(double center, double width, double wallHeight);
-    // V(x) = strength * (x - center)^2 / 2
-    void SetHarmonicPotential(double center, double strength);
-    void SetFreePotential(); // particle in a box
+    void SetBoxPotential(double left, double right);
+    void SetSquareWellPotential(double left, double right, double height);
+    void SetHarmonicPotential(double strength);
+    void SetBarrierPotential(double left, double right, double height);
     bool IsSimulationStarted() const { return simulationControls.IsStarted(); }
     void StartSimulation() { simulationControls.RequestStart(); }
     void RestartSimulation() { simulationControls.RequestRestart(); }
@@ -23,6 +22,7 @@ public:
     void Draw();
 
 private:
+    void SetPotential(const std::function<double(double)>& functionOfPosition, double leftWall, double rightWall);
     void DrawGrid();
     void DrawPotential();
 
@@ -31,6 +31,8 @@ private:
     float heightScale;
     int sampleCount;
     std::vector<double> potential;
+    double leftWall;
+    double rightWall;
     Camera2D camera = {};
     SimulationControls simulationControls;
     std::vector<std::unique_ptr<WaveFunction1D>> waveFunctions;

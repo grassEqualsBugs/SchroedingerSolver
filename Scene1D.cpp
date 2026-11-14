@@ -5,7 +5,7 @@
 Scene1D::Scene1D(float extent, float heightScale, int sampleCount)
     : extent(extent), heightScale(heightScale), sampleCount(sampleCount) {
     potential.resize(sampleCount);
-    SetFreePotential();
+    SetBoxPotential(-extent, extent);
     font = LoadFontEx(TextFormat("%sassets/fonts/DejaVuSans.ttf", GetApplicationDirectory()), 48, nullptr, 0);
     SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
 }
@@ -17,31 +17,39 @@ Scene1D::~Scene1D() {
 // ******does not account for interference yet******
 WaveFunction1D& Scene1D::AddWaveFunction(double mass) {
     waveFunctions.push_back(std::make_unique<WaveFunction1D>(sampleCount, extent, mass));
+    waveFunctions.back()->SetBounds(leftWall, rightWall);
     return *waveFunctions.back();
 }
 
-void Scene1D::SetPotential(const std::function<double(double)>& functionOfPosition) {
+void Scene1D::SetPotential(const std::function<double(double)>& functionOfPosition,
+                           double leftWall, double rightWall) {
+    this->leftWall = leftWall;
+    this->rightWall = rightWall;
+    for (const auto& wave : waveFunctions) wave->SetBounds(leftWall, rightWall);
     for (int j = 0; j < sampleCount; j++) {
         double x = -extent + 2.0 * extent * j / (sampleCount - 1);
         potential[j] = functionOfPosition(x);
     }
 }
 
-void Scene1D::SetSquareWellPotential(double center, double width, double wallHeight) {
-    SetPotential([center, width, wallHeight](double x) {
-        return std::abs(x - center) < width / 2.0 ? 0.0 : wallHeight;
-    });
+void Scene1D::SetBoxPotential(double left, double right) {
+    SetPotential([](double) { return 0.0; }, left, right);
 }
 
-void Scene1D::SetHarmonicPotential(double center, double strength) {
-    SetPotential([center, strength](double x) {
-        double displacement = x - center;
-        return 0.5 * strength * displacement * displacement;
-    });
+void Scene1D::SetSquareWellPotential(double left, double right, double height) {
+    SetPotential([left, right, height](double x) {
+        return left < x && x < right ? 0.0 : height;
+    }, -extent, extent);
 }
 
-void Scene1D::SetFreePotential() {
-    SetPotential([](double) { return 0.0; });
+void Scene1D::SetHarmonicPotential(double strength) {
+    SetPotential([strength](double x) { return 0.5 * strength * x * x; }, -extent, extent);
+}
+
+void Scene1D::SetBarrierPotential(double left, double right, double height) {
+    SetPotential([left, right, height](double x) {
+        return left < x && x < right ? height : 0.0;
+    }, -extent, extent);
 }
 
 void Scene1D::Update(double dt) {
@@ -93,8 +101,10 @@ void Scene1D::DrawPotential() {
         DrawLineEx({x1, y1}, {x2, y2}, thickness, color);
     }
     if (peak == 0.0) {
-        DrawLineEx({-extent, 0.0f}, {-extent, -heightScale}, thickness, color);
-        DrawLineEx({extent, 0.0f}, {extent, -heightScale}, thickness, color);
+        DrawLineEx({static_cast<float>(leftWall), 0.0f},
+                   {static_cast<float>(leftWall), -heightScale}, thickness, color);
+        DrawLineEx({static_cast<float>(rightWall), 0.0f},
+                   {static_cast<float>(rightWall), -heightScale}, thickness, color);
     }
 }
 
