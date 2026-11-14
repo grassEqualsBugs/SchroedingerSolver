@@ -1,6 +1,6 @@
 #include "include/raylib.h"
 #include "include/Scene1D.hpp"
-#include <cstring>
+#include "include/ControlsWindow.hpp"
 
 const int WINDOW_WIDTH = 1280;
 const int WINDOW_HEIGHT = 720;
@@ -12,24 +12,45 @@ int main() {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE);
     SetWindowMinSize(640, 400);
     SetTargetFPS(60);
-    bool screenshotSaved = true;
+    int exitCode = 0;
     {
+        ControlsWindow controls(extent);
+        if (!controls.IsReady()) {
+            exitCode = 1;
+        } else {
+            Scene1D scene(extent, 12.f);
+            WaveFunction1D& waveFunction = scene.AddWaveFunction();
+            auto applySettings = [&]{
+                const SimulationSettings& settings = controls.GetSettings();
+                waveFunction.InitializeGaussian(settings.sigma, settings.center, settings.momentum);
+                switch (settings.potential) {
+                case PotentialType::Free:
+                    scene.SetFreePotential();
+                    break;
+                case PotentialType::Harmonic:
+                    scene.SetHarmonicPotential(0.0, 1.0);
+                    break;
+                case PotentialType::SquareWell:
+                    scene.SetSquareWellPotential(0.0, extent, 20.0);
+                    break;
+                }
+            };
+            applySettings();
 
-        Scene1D scene(extent, 12.f);
-        scene.AddWaveFunction().InitializeGaussian(0.9, -2., 3.);
-        scene.SetFreePotential();
+            while (!WindowShouldClose() && !controls.ShouldClose()) {
+                ControlsWindow::Actions actions = controls.Draw(scene.IsSimulationStarted());
+                if (actions.settingsChanged) applySettings();
+                if (actions.start) scene.StartSimulation();
+                if (actions.restart) scene.RestartSimulation();
+                for (int i = 0; i < 30; i++) scene.Update(1.f / 1100);
 
-        while (!WindowShouldClose()) {
-        	for (int i = 0; i < 30; i++) {
-        		scene.Update(1.f/1100);
-         	}
-
-            BeginDrawing();
-            ClearBackground({20, 20, 20, 255});
-            scene.Draw();
-            EndDrawing();
+                BeginDrawing();
+                ClearBackground({20, 20, 20, 255});
+                scene.Draw();
+                EndDrawing();
+            }
         }
-
     }
     CloseWindow();
+    return exitCode;
 }

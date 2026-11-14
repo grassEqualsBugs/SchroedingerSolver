@@ -25,7 +25,7 @@ void WaveFunction1D::InitializeGaussian(double sigma, double center, double mome
         double distance = (GetPosition(x) - center) / sigma;
         double amplitude = std::exp(-distance * distance / 4.0);
         double phase = momentum * (GetPosition(x) - center);
-        values[x] = std::polar(amplitude, phase);
+        values[x] = std::polar(amplitude, phase); // Problem Set 4, Exercise 4.2.3!!!
 
         double weight = (x == 0 || x == sampleCount - 1) ? 0.5 : 1.0;
         probability += weight * amplitude * amplitude;

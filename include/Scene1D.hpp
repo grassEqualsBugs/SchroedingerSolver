@@ -16,6 +16,9 @@ public:
     // V(x) = strength * (x - center)^2 / 2
     void SetHarmonicPotential(double center, double strength);
     void SetFreePotential(); // particle in a box
+    bool IsSimulationStarted() const { return simulationControls.IsStarted(); }
+    void StartSimulation() { simulationControls.RequestStart(); }
+    void RestartSimulation() { simulationControls.RequestRestart(); }
     void Update(double dt);
     void Draw();
 
