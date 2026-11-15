@@ -6,11 +6,14 @@
 #include <memory>
 #include <vector>
 
+struct SimulationSettings1D;
+
 class Scene1D {
 public:
     Scene1D(float extent = 8.0f, float heightScale = 10.f, int sampleCount = 513);
     ~Scene1D();
     WaveFunction1D& AddWaveFunction(double mass = 1);
+    void ApplySettings(const SimulationSettings1D& settings, WaveFunction1D& waveFunction);
     void SetBoxPotential(double left, double right);
     void SetSquareWellPotential(double left, double right, double height);
     void SetHarmonicPotential(double strength);
@@ -18,7 +21,7 @@ public:
     bool IsSimulationStarted() const { return simulationControls.IsStarted(); }
     void StartSimulation() { simulationControls.RequestStart(); }
     void RestartSimulation() { simulationControls.RequestRestart(); }
-    void Update(double dt);
+    void Update(double dt, int steps = 1);
     void Draw();
 
 private:

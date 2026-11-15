@@ -1,4 +1,5 @@
 #include "include/Scene1D.hpp"
+#include "include/SimulationSettings1D.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -19,6 +20,24 @@ WaveFunction1D& Scene1D::AddWaveFunction(double mass) {
     waveFunctions.push_back(std::make_unique<WaveFunction1D>(sampleCount, extent, mass));
     waveFunctions.back()->SetBounds(leftWall, rightWall);
     return *waveFunctions.back();
+}
+
+void Scene1D::ApplySettings(const SimulationSettings1D& settings, WaveFunction1D& waveFunction) {
+    switch (settings.potential) {
+    case PotentialType::Box:
+        SetBoxPotential(settings.box.left, settings.box.right);
+        break;
+    case PotentialType::Harmonic:
+        SetHarmonicPotential(settings.harmonicStrength);
+        break;
+    case PotentialType::SquareWell:
+        SetSquareWellPotential(settings.well.bounds.left, settings.well.bounds.right, settings.well.height);
+        break;
+    case PotentialType::Barrier:
+        SetBarrierPotential(settings.barrier.bounds.left, settings.barrier.bounds.right, settings.barrier.height);
+        break;
+    }
+    waveFunction.InitializeGaussian(settings.sigma, settings.center, settings.momentum);
 }
 
 void Scene1D::SetPotential(const std::function<double(double)>& functionOfPosition,
@@ -52,11 +71,10 @@ void Scene1D::SetBarrierPotential(double left, double right, double height) {
     }, -extent, extent);
 }
 
-void Scene1D::Update(double dt) {
+void Scene1D::Update(double dt, int steps) {
     camera.target = {0.0f, -heightScale / 2.0f};
     camera.offset = {GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f};
-    camera.zoom = std::min((GetScreenWidth() - 120.0f) / (2.0f * extent),
-                           (GetScreenHeight() - 120.0f) / heightScale);
+    camera.zoom = std::min((GetScreenWidth() - 120.0f) / (2.0f * extent), (GetScreenHeight() - 120.0f) / heightScale);
     const bool wasStarted = simulationControls.IsStarted();
     if (!simulationControls.Update(waveFunctions)) return;
 
@@ -66,8 +84,10 @@ void Scene1D::Update(double dt) {
         }
     }
 
-    for (int i = 0; i < waveFunctions.size(); i++) {
-        waveFunctions[i]->Update(dt, potential);
+    for (int step = 0; step < steps; step++) {
+        for (const auto& waveFunction : waveFunctions) {
+            waveFunction->Update(dt, potential);
+        }
     }
 }
 
