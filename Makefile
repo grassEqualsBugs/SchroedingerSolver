@@ -1,6 +1,6 @@
 CXX = g++
 CPPFLAGS += -Ithird_party/imgui -Ithird_party/imgui/backends -Ithird_party/glfw/include
-CXXFLAGS += -std=c++17 -MMD -MP
+CXXFLAGS += -std=c++17 -MMD -MP -O2
 LDLIBS = lib/libraylib.a -framework CoreVideo -framework IOKit -framework Cocoa -framework GLUT -framework OpenGL
 
 IMGUI_SOURCES = third_party/imgui/imgui.cpp third_party/imgui/imgui_draw.cpp \

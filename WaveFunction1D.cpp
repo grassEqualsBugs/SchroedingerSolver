@@ -1,6 +1,5 @@
 #include "include/WaveFunction1D.hpp"
 #include "include/raylib.h"
-#include <algorithm>
 #include <cmath>
 
 WaveFunction1D::WaveFunction1D(int sampleCount, float extent, double mass)
@@ -89,12 +88,9 @@ void WaveFunction1D::Update(double dt, const std::vector<double>& potential) {
 }
 
 void WaveFunction1D::Draw(float heightScale, float thickness) {
-    double peak = *max_element(probabilityDensity.begin(), probabilityDensity.end());
     for (int x = 0; x < sampleCount - 1; x++) {
         double left = probabilityDensity[x];
         double right = probabilityDensity[x+1];
-        float fraction = peak > 0.0 ? static_cast<float>((left + right) / (2.0 * peak)) : 0.0f;
-        // Color color = ColorFromHSV(230.f * (1 - fraction), 0.7f, 0.45f + 0.55f * fraction);
         Color color = WHITE;
         Vector2 a = {static_cast<float>(GetPosition(x)), -static_cast<float>(left) * heightScale};
         Vector2 b = {static_cast<float>(GetPosition(x + 1)), -static_cast<float>(right) * heightScale};
