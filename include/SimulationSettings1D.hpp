@@ -8,7 +8,8 @@ struct PotentialBounds {
 };
 
 struct FinitePotentialSettings {
-    PotentialBounds bounds;
+    double center;
+    double width;
     double height;
 };
 
@@ -19,6 +20,6 @@ struct SimulationSettings1D {
     PotentialType potential = PotentialType::Box;
     PotentialBounds box = {-8.0, 8.0};
     double harmonicStrength = 1.0;
-    FinitePotentialSettings well = {{-4.0, 4.0}, 20.0};
-    FinitePotentialSettings barrier = {{-0.5, 0.5}, 20.0};
+    FinitePotentialSettings well = {0.0, 8.0, 20.0};
+    FinitePotentialSettings barrier = {0.0, 1.0, 20.0};
 };

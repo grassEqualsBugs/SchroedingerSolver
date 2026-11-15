@@ -31,10 +31,10 @@ void Scene1D::ApplySettings(const SimulationSettings1D& settings, WaveFunction1D
         SetHarmonicPotential(settings.harmonicStrength);
         break;
     case PotentialType::SquareWell:
-        SetSquareWellPotential(settings.well.bounds.left, settings.well.bounds.right, settings.well.height);
+        SetSquareWellPotential(settings.well.center, settings.well.width, settings.well.height);
         break;
     case PotentialType::Barrier:
-        SetBarrierPotential(settings.barrier.bounds.left, settings.barrier.bounds.right, settings.barrier.height);
+        SetBarrierPotential(settings.barrier.center, settings.barrier.width, settings.barrier.height);
         break;
     }
     waveFunction.InitializeGaussian(settings.sigma, settings.center, settings.momentum);
@@ -55,9 +55,9 @@ void Scene1D::SetBoxPotential(double left, double right) {
     SetPotential([](double) { return 0.0; }, left, right);
 }
 
-void Scene1D::SetSquareWellPotential(double left, double right, double height) {
-    SetPotential([left, right, height](double x) {
-        return left < x && x < right ? 0.0 : height;
+void Scene1D::SetSquareWellPotential(double center, double width, double height) {
+    SetPotential([center, width, height](double x) {
+        return std::abs(x - center) < width / 2.0 ? 0.0 : height;
     }, -extent, extent);
 }
 
@@ -65,9 +65,9 @@ void Scene1D::SetHarmonicPotential(double strength) {
     SetPotential([strength](double x) { return 0.5 * strength * x * x; }, -extent, extent);
 }
 
-void Scene1D::SetBarrierPotential(double left, double right, double height) {
-    SetPotential([left, right, height](double x) {
-        return left < x && x < right ? height : 0.0;
+void Scene1D::SetBarrierPotential(double center, double width, double height) {
+    SetPotential([center, width, height](double x) {
+        return std::abs(x - center) < width / 2.0 ? height : 0.0;
     }, -extent, extent);
 }
 

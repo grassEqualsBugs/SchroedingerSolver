@@ -11,8 +11,8 @@
 
 ControlsWindow::ControlsWindow(float extent) : extent(extent) {
     settings.box = {-extent, extent};
-    settings.well.bounds = {-extent / 2.0, extent / 2.0};
-    settings.barrier.bounds = {-extent / 16.0, extent / 16.0};
+    settings.well.width = extent;
+    settings.barrier.width = extent / 8.0;
     simulationWindow = glfwGetCurrentContext();
     if (!simulationWindow) return;
 
@@ -104,7 +104,7 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
         actions.settingsChanged |= value != previous;
     };
     input("Sigma", "##sigma", settings.sigma, 0.1, 0.01, extent * 2.0);
-    input("Center", "##center", settings.center, 0.1,
+    input("Packet center", "##center", settings.center, 0.1,
           settings.potential == PotentialType::Box ? settings.box.left : -extent,
           settings.potential == PotentialType::Box ? settings.box.right : extent);
     input("Initial momentum", "##momentum", settings.momentum, 0.1, -100.0, 100.0);
@@ -116,7 +116,10 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
         settings.potential = static_cast<PotentialType>(selected);
         actions.settingsChanged = true;
     }
-    auto boundsInput = [&](PotentialBounds& bounds) {
+    const char* description = "";
+    switch (settings.potential) {
+    case PotentialType::Box: {
+        auto& bounds = settings.box;
         if (ImGui::BeginTable("##bounds", 2, ImGuiTableFlags_SizingStretchSame)) {
             ImGui::TableNextColumn();
             ImGui::PushItemWidth(-1);
@@ -128,11 +131,6 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
             ImGui::PopItemWidth();
             ImGui::EndTable();
         }
-    };
-    const char* description = "";
-    switch (settings.potential) {
-    case PotentialType::Box: {
-        boundsInput(settings.box);
         const double center = std::clamp(settings.center, settings.box.left, settings.box.right);
         actions.settingsChanged |= center != settings.center;
         settings.center = center;
@@ -145,19 +143,21 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
         description = TextFormat("V(x) = %g x^2 / 2", settings.harmonicStrength);
         break;
     case PotentialType::SquareWell:
-        boundsInput(settings.well.bounds);
-        input("Well height", "##height", settings.well.height, 1.0, 0.0, 1000.0);
-        description = TextFormat("V = 0 for %g < x < %g; V = %g outside",
-                                 settings.well.bounds.left, settings.well.bounds.right,
-                                 settings.well.height);
+    case PotentialType::Barrier: {
+        const bool isWell = settings.potential == PotentialType::SquareWell;
+        auto& potential = isWell ? settings.well : settings.barrier;
+        const double centerLimit = extent - potential.width / 2.0;
+        input("Potential center", "##potentialCenter", potential.center, 0.1, -centerLimit, centerLimit);
+        const double maxWidth = 2.0 * (extent - std::abs(potential.center));
+        input("Width", "##width", potential.width, 0.1, 0.1, std::max(0.1, maxWidth));
+        input(isWell ? "Well height" : "Barrier height", "##height", potential.height, 1.0, 0.0, 1000.0);
+        const double left = potential.center - potential.width / 2.0;
+        const double right = potential.center + potential.width / 2.0;
+        description = isWell
+            ? TextFormat("V = 0 for %g < x < %g; V = %g outside", left, right, potential.height)
+            : TextFormat("V = %g for %g < x < %g; V = 0 outside", potential.height, left, right);
         break;
-    case PotentialType::Barrier:
-        boundsInput(settings.barrier.bounds);
-        input("Barrier height", "##height", settings.barrier.height, 1.0, 0.0, 1000.0);
-        description = TextFormat("V = %g for %g < x < %g; V = 0 outside",
-                                 settings.barrier.height, settings.barrier.bounds.left,
-                                 settings.barrier.bounds.right);
-        break;
+    }
     }
     ImGui::PopItemWidth();
     ImGui::EndDisabled();

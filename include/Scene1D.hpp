@@ -15,9 +15,9 @@ public:
     WaveFunction1D& AddWaveFunction(double mass = 1);
     void ApplySettings(const SimulationSettings1D& settings, WaveFunction1D& waveFunction);
     void SetBoxPotential(double left, double right);
-    void SetSquareWellPotential(double left, double right, double height);
+    void SetSquareWellPotential(double center, double width, double height);
     void SetHarmonicPotential(double strength);
-    void SetBarrierPotential(double left, double right, double height);
+    void SetBarrierPotential(double center, double width, double height);
     bool IsSimulationStarted() const { return simulationControls.IsStarted(); }
     void StartSimulation() { simulationControls.RequestStart(); }
     void RestartSimulation() { simulationControls.RequestRestart(); }
