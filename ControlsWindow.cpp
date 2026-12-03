@@ -86,7 +86,7 @@ bool ControlsWindow::ShouldClose() const {
     return !window || glfwWindowShouldClose(window);
 }
 
-ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
+ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted, bool paused) {
     Actions actions;
     glfwMakeContextCurrent(window);
     ImGui_ImplOpenGL3_NewFrame();
@@ -192,12 +192,16 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
     ImGui::PopTextWrapPos();
     ImGui::Separator();
     if (simulationStarted) {
+        actions.togglePause = ImGui::Button(paused ? "Resume (Space)" : "Pause (Space)", ImVec2(-1, 0));
         actions.restart = ImGui::Button("Restart / Edit", ImVec2(-1, 0));
     } else {
         actions.start = ImGui::Button("Start Simulation", ImVec2(-1, 0));
     }
     if (!ImGui::GetIO().WantTextInput && !ImGui::IsAnyItemActive()) {
-        actions.start |= !simulationStarted && ImGui::IsKeyPressed(ImGuiKey_Space, false);
+        if (ImGui::Shortcut(ImGuiKey_Space)) {
+            if (simulationStarted) actions.togglePause = true;
+            else actions.start = true;
+        }
         actions.restart |= simulationStarted && ImGui::IsKeyPressed(ImGuiKey_R, false);
     }
     const ImGuiStyle& style = ImGui::GetStyle();

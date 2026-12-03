@@ -9,6 +9,7 @@ public:
     struct Actions {
         bool settingsChanged = false;
         bool start = false;
+        bool togglePause = false;
         bool restart = false;
     };
 
@@ -19,14 +20,14 @@ public:
 
     bool IsReady() const { return rendererReady; }
     bool ShouldClose() const;
-    Actions Draw(bool simulationStarted);
+    Actions Draw(bool simulationStarted, bool paused);
     bool Is2D() const { return is2D; }
     const SimulationSettings2D& GetSettings2D() const { return settings2D; }
     const SimulationSettings1D& GetSettings() const { return settings1D; }
 
 private:
     float extent;
-    bool is2D = false;
+    bool is2D = true;
     SimulationSettings1D settings1D;
     SimulationSettings2D settings2D;
     GLFWwindow* simulationWindow = nullptr;

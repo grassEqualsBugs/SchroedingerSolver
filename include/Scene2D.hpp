@@ -14,6 +14,8 @@ public:
     WaveFunction2D& AddWaveFunction(int columns = 129, int rows = 129);
     void ApplySettings(const SimulationSettings2D& settings, WaveFunction2D& waveFunction);
     bool IsSimulationStarted() const { return simulationControls.IsStarted(); }
+    bool IsPaused() const { return simulationControls.IsPaused(); }
+    void TogglePause() { simulationControls.RequestTogglePause(); }
     void StartSimulation() { simulationControls.RequestStart(); }
     void RestartSimulation() { simulationControls.RequestRestart(); }
     void Update(double dt, int steps = 1);

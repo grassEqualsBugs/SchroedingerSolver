@@ -20,10 +20,12 @@ static int RunSimulation() {
 
     while (!WindowShouldClose() && !controls.ShouldClose()) {
         bool started = controls.Is2D() ? scene2D.IsSimulationStarted() : scene1D.IsSimulationStarted();
-        const auto actions = controls.Draw(started);
+        bool paused = controls.Is2D() ? scene2D.IsPaused() : scene1D.IsPaused();
+        const auto actions = controls.Draw(started, paused);
         auto update = [&](auto& scene, auto& wave, const auto& settings) {
             if (actions.settingsChanged) scene.ApplySettings(settings, wave);
             if (actions.start) scene.StartSimulation();
+            if (actions.togglePause) scene.TogglePause();
             if (actions.restart) scene.RestartSimulation();
             scene.Update(dt, steps);
         };

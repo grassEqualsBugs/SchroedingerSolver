@@ -19,6 +19,8 @@ public:
     void SetHarmonicPotential(double strength);
     void SetBarrierPotential(double center, double width, double height);
     bool IsSimulationStarted() const { return simulationControls.IsStarted(); }
+    bool IsPaused() const { return simulationControls.IsPaused(); }
+    void TogglePause() { simulationControls.RequestTogglePause(); }
     void StartSimulation() { simulationControls.RequestStart(); }
     void RestartSimulation() { simulationControls.RequestRestart(); }
     void Update(double dt, int steps = 1);
