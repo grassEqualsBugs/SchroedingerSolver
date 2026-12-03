@@ -21,10 +21,12 @@ public:
 
 private:
     void DrawGrid();
+    void DrawPotential() const;
 
     Font font = {};
     float extent;
     float heightScale;
+    SimulationSettings2D settings;
     bool wireframe = false;
     OrbitCamera orbit;
     SimulationControls simulationControls;

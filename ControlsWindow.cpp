@@ -14,6 +14,7 @@ ControlsWindow::ControlsWindow(float extent) : extent(extent) {
     settings1D.well.width = extent;
     settings1D.barrier.width = extent / 8.0;
     settings2D.x = settings1D;
+    settings2D.barrierWidthY = 2.0 * extent;
     simulationWindow = glfwGetCurrentContext();
     if (!simulationWindow) return;
 
@@ -167,9 +168,12 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
         if (is2D && isWell) {
             input("Potential center Y", "##potentialY", settings2D.wellCenterY, 0.1, -centerLimit, centerLimit);
             maxOffset = std::max(maxOffset, std::abs(settings2D.wellCenterY));
+        } else if (is2D) {
+            input("Potential center Y", "##barrierY", settings2D.barrierCenterY, 0.1, -extent, extent);
         }
         const double maxWidth = 2.0 * (extent - maxOffset);
-        input("Width", "##width", potential.width, 0.1, 0.1, std::max(0.1, maxWidth));
+        input(is2D && !isWell ? "Width X" : "Width", "##width", potential.width, 0.1, 0.1, std::max(0.1, maxWidth));
+        if (is2D && !isWell) input("Width Y", "##widthY", settings2D.barrierWidthY, 0.1, 0.1, 2.0 * extent);
         input(isWell ? "Well height" : "Barrier height", "##height", potential.height, 1.0, 0.0, 1000.0);
         const double left = potential.center - potential.width / 2.0;
         const double right = potential.center + potential.width / 2.0;
@@ -177,6 +181,7 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
             ? TextFormat("V = 0 for %g < x < %g; V = %g outside", left, right, potential.height)
             : TextFormat("V = %g for %g < x < %g; V = 0 outside", potential.height, left, right);
         if (is2D && isWell) description = TextFormat("V = 0 inside the square, V = %g outside", potential.height);
+        if (is2D && !isWell) description = TextFormat("V = %g inside the rectangle, V = 0 outside", potential.height);
         break;
     }
     }

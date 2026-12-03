@@ -1,4 +1,5 @@
 #include "include/Scene2D.hpp"
+#include <algorithm>
 #include <cmath>
 
 Scene2D::Scene2D(float extent, float heightScale)
@@ -18,6 +19,7 @@ WaveFunction2D& Scene2D::AddWaveFunction(int columns, int rows) {
 }
 
 void Scene2D::ApplySettings(const SimulationSettings2D& settings, WaveFunction2D& wave) {
+    this->settings = settings;
     const auto& x = settings.x;
     wave.SetBounds(-extent, extent);
     switch (x.potential) {
@@ -35,8 +37,10 @@ void Scene2D::ApplySettings(const SimulationSettings2D& settings, WaveFunction2D
         });
         break;
     case PotentialType::Barrier:
-        wave.SetPotential([&](double px, double) {
-            return std::abs(px - x.barrier.center) < x.barrier.width / 2 ? x.barrier.height : 0.0;
+        const auto y = settings.BarrierYBounds();
+        wave.SetPotential([&](double px, double py) {
+            return std::abs(px - x.barrier.center) < x.barrier.width / 2 &&
+                   y.left < py && py < y.right ? x.barrier.height : 0.0;
         });
         break;
     }
@@ -82,11 +86,51 @@ void Scene2D::DrawGrid() {
     DrawLine3D({0, -extent, 0.01f}, {0, extent, 0.01f}, axis);
 }
 
+void Scene2D::DrawPotential() const {
+    const Color color = {255, 0, 0, 180};
+    const float base = 0.025f;
+    const float height = 0.3f * extent;
+    auto walls = [&](float cx, float cy, float width, float depth) {
+        DrawCubeWires({cx, cy, base + height / 2}, width, depth, height, color);
+    };
+
+    const auto& x = settings.x;
+    switch (x.potential) {
+    case PotentialType::Box: {
+        float center = (x.box.left + x.box.right) / 2;
+        float width = x.box.right - x.box.left;
+        walls(center, center, width, width);
+        break;
+    }
+    case PotentialType::SquareWell: {
+        if (x.well.height == 0) break;
+        walls(x.well.center, settings.wellCenterY, x.well.width, x.well.width);
+        float top = base + height;
+        DrawLine3D({-extent, -extent, top}, {extent, -extent, top}, color);
+        DrawLine3D({extent, -extent, top}, {extent, extent, top}, color);
+        DrawLine3D({extent, extent, top}, {-extent, extent, top}, color);
+        DrawLine3D({-extent, extent, top}, {-extent, -extent, top}, color);
+        break;
+    }
+    case PotentialType::Barrier: {
+        if (x.barrier.height == 0) break;
+        const auto y = settings.BarrierYBounds();
+        float lower = std::max<double>(-extent, y.left);
+        float upper = std::min<double>(extent, y.right);
+        walls(x.barrier.center, (lower + upper) / 2, x.barrier.width, upper - lower);
+        break;
+    }
+    case PotentialType::Harmonic:
+        break;
+    }
+}
+
 void Scene2D::Draw() {
     Camera3D camera = orbit.GetCamera();
     BeginMode3D(camera);
     DrawGrid();
     for (auto& waveFunction : waveFunctions) waveFunction->Draw(heightScale, wireframe);
+    DrawPotential();
     EndMode3D();
 
     Vector2 xLabel = GetWorldToScreen({extent + 0.35f, 0, 0}, camera);
