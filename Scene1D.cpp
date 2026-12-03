@@ -40,8 +40,7 @@ void Scene1D::ApplySettings(const SimulationSettings1D& settings, WaveFunction1D
     waveFunction.InitializeGaussian(settings.sigma, settings.center, settings.momentum);
 }
 
-void Scene1D::SetPotential(const std::function<double(double)>& functionOfPosition,
-                           double leftWall, double rightWall) {
+void Scene1D::SetPotential(const std::function<double(double)>& functionOfPosition, double leftWall, double rightWall) {
     this->leftWall = leftWall;
     this->rightWall = rightWall;
     for (const auto& wave : waveFunctions) wave->SetBounds(leftWall, rightWall);
