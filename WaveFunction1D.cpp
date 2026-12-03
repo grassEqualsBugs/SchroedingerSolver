@@ -3,14 +3,8 @@
 #include <cmath>
 
 WaveFunction1D::WaveFunction1D(int sampleCount, float extent, double mass)
-    : sampleCount(sampleCount), extent(extent), mass(mass),
+    : WaveEvolution(sampleCount), sampleCount(sampleCount), extent(extent), mass(mass),
       firstInterior(1), lastInterior(sampleCount - 2) {
-    samples.resize(sampleCount);
-    real.resize(sampleCount);
-    imag.resize(sampleCount);
-    probabilityDensity.resize(sampleCount);
-    probabilityDensity[0] = 0;
-    probabilityDensity[sampleCount - 1] = 0;
     dx = 2.0 * extent / (sampleCount - 1);
 }
 
@@ -43,48 +37,9 @@ void WaveFunction1D::InitializeGaussian(double sigma, double center, double mome
     SetSamples(values);
 }
 
-void WaveFunction1D::SetSamples(const std::vector<std::complex<double>>& values) {
-    samples = values;
-    for (int i = 0; i < sampleCount; i++) {
-    	probabilityDensity[i] = std::norm(samples[i]);
-    }
-}
-
-std::vector<std::complex<double>>& WaveFunction1D::GetSamples() {
-    return samples;
-}
-
-// Hamiltonian approximation and algorithm for solving TDSE is from https://www.researchgate.net/publication/253168396_A_fast_explicit_algorithm_for_the_time-dependent_Schrodinger_equation
-// Used in the three functions below (ApplyHamiltonian, InitializeSimultion, and Update)
-
-double WaveFunction1D::ApplyHamiltonian(const std::vector<double>& component, int j, const std::vector<double>& potential) {
+double WaveFunction1D::ApplyHamiltonian(const std::vector<double>& component, int j, const std::vector<double>& potential) const {
 	double secondDeriv = (component[j+1] - 2. * component[j] + component[j-1]) / (dx * dx);
 	return -secondDeriv / (2*mass) + potential[j] * component[j];
-}
-
-void WaveFunction1D::InitializeEvolution(double dt, const std::vector<double>& potential) {
-	// Boundary conditions
-	for (int j = 0; j < sampleCount; j++) {
-		if (j < firstInterior || j > lastInterior) samples[j] = 0.0;
-		probabilityDensity[j] = std::norm(samples[j]);
-		real[j] = samples[j].real();
-		imag[j] = samples[j].imag();
-	}
-	// Stagger real parts by taking half a step back in time (according to dR/dt = HI)
-	for (int j = firstInterior; j <= lastInterior; j++) {
-		real[j] -= 0.5 * dt * ApplyHamiltonian(imag, j, potential);
-	}
-}
-
-void WaveFunction1D::Update(double dt, const std::vector<double>& potential) {
-	for (int i = firstInterior; i <= lastInterior; i++) {
-		double realBeforeUpdate = real[i];
-		real[i] += dt * ApplyHamiltonian(imag, i, potential);
-		probabilityDensity[i] = realBeforeUpdate * real[i] + imag[i] * imag[i]; // E.q. 8b
-	}
-	for (int i = firstInterior; i <= lastInterior; i++) {
-		imag[i] -= dt * ApplyHamiltonian(real, i, potential);
-	}
 }
 
 void WaveFunction1D::Draw(float heightScale, float thickness) {
