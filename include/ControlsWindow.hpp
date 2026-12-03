@@ -21,12 +21,14 @@ public:
     bool IsReady() const { return rendererReady; }
     bool ShouldClose() const;
     Actions Draw(bool simulationStarted, bool paused);
+    bool DisplayAveragePosition() const { return displayAveragePosition; }
     bool Is2D() const { return is2D; }
     const SimulationSettings2D& GetSettings2D() const { return settings2D; }
     const SimulationSettings1D& GetSettings() const { return settings1D; }
 
 private:
     float extent;
+    bool displayAveragePosition = false;
     bool is2D = true;
     SimulationSettings1D settings1D;
     SimulationSettings2D settings2D;

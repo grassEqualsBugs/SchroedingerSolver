@@ -23,7 +23,7 @@ public:
     void StartSimulation() { simulationControls.RequestStart(); }
     void RestartSimulation() { simulationControls.RequestRestart(); }
     void Update(double dt, int steps = 1);
-    void Draw();
+    void Draw(bool displayAveragePosition = false);
 
 private:
     void SetPotential(const std::function<double(double)>& functionOfPosition, double leftWall, double rightWall);

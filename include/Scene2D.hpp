@@ -19,7 +19,7 @@ public:
     void StartSimulation() { simulationControls.RequestStart(); }
     void RestartSimulation() { simulationControls.RequestRestart(); }
     void Update(double dt, int steps = 1);
-    void Draw();
+    void Draw(bool displayAveragePosition = false);
 
 private:
     void DrawGrid();

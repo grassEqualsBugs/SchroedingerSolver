@@ -183,6 +183,7 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted, bool paused
     }
     ImGui::PopItemWidth();
     ImGui::EndDisabled();
+    ImGui::Checkbox("Display average position", &displayAveragePosition);
     ImGui::PushTextWrapPos(0.0f);
     ImGui::TextDisabled("%s", description);
     ImGui::PopTextWrapPos();

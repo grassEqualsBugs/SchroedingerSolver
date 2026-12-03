@@ -38,8 +38,8 @@ static int RunSimulation() {
 
         BeginDrawing();
         ClearBackground({20, 20, 20, 255});
-        if (controls.Is2D()) scene2D.Draw();
-        else scene1D.Draw();
+        if (controls.Is2D()) scene2D.Draw(controls.DisplayAveragePosition());
+        else scene1D.Draw(controls.DisplayAveragePosition());
         EndDrawing();
     }
     return 0;

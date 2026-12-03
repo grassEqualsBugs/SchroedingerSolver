@@ -1,4 +1,5 @@
 #include "include/Scene2D.hpp"
+#include "include/rlgl.h"
 #include <algorithm>
 #include <cmath>
 
@@ -125,12 +126,22 @@ void Scene2D::DrawPotential() const {
     }
 }
 
-void Scene2D::Draw() {
+void Scene2D::Draw(bool displayAveragePosition) {
     Camera3D camera = orbit.GetCamera();
     BeginMode3D(camera);
     DrawGrid();
     for (auto& waveFunction : waveFunctions) waveFunction->Draw(heightScale, wireframe);
     DrawPotential();
+    if (displayAveragePosition) {
+        rlDrawRenderBatchActive();
+        rlDisableDepthTest();
+        for (const auto& wave : waveFunctions) {
+            Vector2 mean = wave->GetAveragePosition();
+            DrawLine3D({mean.x, mean.y, 0}, {mean.x, mean.y, heightScale}, GREEN);
+        }
+        rlDrawRenderBatchActive();
+        rlEnableDepthTest();
+    }
     EndMode3D();
 
     Vector2 xLabel = GetWorldToScreen({extent + 0.35f, 0, 0}, camera);

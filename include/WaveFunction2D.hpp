@@ -21,6 +21,7 @@ public:
     std::vector<std::complex<double>>& GetSamples();
     Vector2 GetPosition(int x, int y);
 
+    Vector2 GetAveragePosition() const;
     void Draw(float heightScale, bool wireframe = false);
 
 private:

@@ -8,7 +8,7 @@ WaveFunction1D::WaveFunction1D(int sampleCount, float extent, double mass)
     dx = 2.0 * extent / (sampleCount - 1);
 }
 
-double WaveFunction1D::GetPosition(int x) {
+double WaveFunction1D::GetPosition(int x) const {
     return -extent + 2.0 * extent * x / (sampleCount - 1);
 }
 
@@ -40,6 +40,15 @@ void WaveFunction1D::InitializeGaussian(double sigma, double center, double mome
 double WaveFunction1D::ApplyHamiltonian(const std::vector<double>& component, int j, const std::vector<double>& potential) const {
 	double secondDeriv = (component[j+1] - 2. * component[j] + component[j-1]) / (dx * dx);
 	return -secondDeriv / (2*mass) + potential[j] * component[j];
+}
+
+double WaveFunction1D::GetAveragePosition() const {
+    double total = 0.0, weightedX = 0.0;
+    for (int i = 0; i < sampleCount; i++) {
+        total += probabilityDensity[i];
+        weightedX += GetPosition(i) * probabilityDensity[i];
+    }
+    return total == 0.0 ? 0.0 : weightedX / total;
 }
 
 void WaveFunction1D::Draw(float heightScale, float thickness) {

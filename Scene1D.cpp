@@ -127,11 +127,17 @@ void Scene1D::DrawPotential() {
     }
 }
 
-void Scene1D::Draw() {
+void Scene1D::Draw(bool displayAveragePosition) {
     BeginMode2D(camera);
     DrawGrid();
     for (auto& waveFunction : waveFunctions) waveFunction->Draw(heightScale, 2.5f / camera.zoom);
     DrawPotential();
+    if (displayAveragePosition) {
+        for (const auto& wave : waveFunctions) {
+            float x = static_cast<float>(wave->GetAveragePosition());
+            DrawLineEx({x, 0}, {x, -heightScale}, 2.0f / camera.zoom, GREEN);
+        }
+    }
     EndMode2D();
 
     Color label = {115, 115, 115, 255};

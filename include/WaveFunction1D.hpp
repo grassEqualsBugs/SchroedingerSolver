@@ -8,7 +8,8 @@ public:
 
     void SetBounds(double left, double right);
     void InitializeGaussian(double sigma = 1.0, double center = 0.0, double momentum = 0.f);
-    double GetPosition(int x);
+    double GetPosition(int x) const;
+    double GetAveragePosition() const;
     void Draw(float heightScale = 10.f, float thickness = 0.03f);
 
 private:

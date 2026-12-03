@@ -140,6 +140,20 @@ void WaveFunction2D::UpdateMesh() {
     meshDirty = false;
 }
 
+Vector2 WaveFunction2D::GetAveragePosition() const {
+    double total = 0.0, weightedX = 0.0, weightedY = 0.0;
+    for (int y = 0; y < rows; y++) {
+        for (int x = 0; x < columns; x++) {
+            double weight = probabilityDensity[y * columns + x];
+            total += weight;
+            weightedX += weight * (-extent + x * dx);
+            weightedY += weight * (-extent + y * dy);
+        }
+    }
+    if (total == 0.0) return {};
+    return Vector2{float(weightedX / total), float(weightedY / total)};
+}
+
 void WaveFunction2D::Draw(float heightScale, bool wireframe) {
     if (meshDirty) UpdateMesh();
     rlDisableBackfaceCulling();
