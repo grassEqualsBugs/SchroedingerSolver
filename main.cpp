@@ -1,5 +1,6 @@
 #include "include/ControlsWindow.hpp"
 #include "include/Scene1D.hpp"
+#include "include/Scene2D.hpp"
 #include "include/raylib.h"
 
 static int RunSimulation() {
@@ -10,20 +11,34 @@ static int RunSimulation() {
     ControlsWindow controls(extent);
     if (!controls.IsReady()) return 1;
 
-    Scene1D scene(extent);
-    auto& waveFunction = scene.AddWaveFunction();
-    scene.ApplySettings(controls.GetSettings(), waveFunction);
+    Scene1D scene1D(extent);
+    Scene2D scene2D(extent);
+    auto& wave1D = scene1D.AddWaveFunction();
+    auto& wave2D = scene2D.AddWaveFunction();
+    scene1D.ApplySettings(controls.GetSettings(), wave1D);
+    scene2D.ApplySettings(controls.GetSettings2D(), wave2D);
 
     while (!WindowShouldClose() && !controls.ShouldClose()) {
-        const auto actions = controls.Draw(scene.IsSimulationStarted());
-        if (actions.settingsChanged) scene.ApplySettings(controls.GetSettings(), waveFunction);
-        if (actions.start) scene.StartSimulation();
-        if (actions.restart) scene.RestartSimulation();
-        scene.Update(dt, steps);
+        bool started = controls.Is2D() ? scene2D.IsSimulationStarted() : scene1D.IsSimulationStarted();
+        const auto actions = controls.Draw(started);
+        auto update = [&](auto& scene, auto& wave, const auto& settings) {
+            if (actions.settingsChanged) scene.ApplySettings(settings, wave);
+            if (actions.start) scene.StartSimulation();
+            if (actions.restart) scene.RestartSimulation();
+            scene.Update(dt, steps);
+        };
+
+        if (controls.Is2D()) {
+            const auto& settings = controls.GetSettings2D();
+            update(scene2D, wave2D, settings);
+        } else {
+            update(scene1D, wave1D, controls.GetSettings());
+        }
 
         BeginDrawing();
         ClearBackground({20, 20, 20, 255});
-        scene.Draw();
+        if (controls.Is2D()) scene2D.Draw();
+        else scene1D.Draw();
         EndDrawing();
     }
     return 0;

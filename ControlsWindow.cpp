@@ -10,9 +10,10 @@
 #include <cmath>
 
 ControlsWindow::ControlsWindow(float extent) : extent(extent) {
-    settings.box = {-extent, extent};
-    settings.well.width = extent;
-    settings.barrier.width = extent / 8.0;
+    settings1D.box = {-extent, extent};
+    settings1D.well.width = extent;
+    settings1D.barrier.width = extent / 8.0;
+    settings2D.x = settings1D;
     simulationWindow = glfwGetCurrentContext();
     if (!simulationWindow) return;
 
@@ -103,11 +104,18 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
         value = std::isfinite(value) ? std::clamp(value, minimum, maximum) : previous;
         actions.settingsChanged |= value != previous;
     };
+    if (ImGui::RadioButton("1D", !is2D)) is2D = false;
+    ImGui::SameLine();
+    if (ImGui::RadioButton("2D", is2D)) is2D = true;
+
+    auto& settings = is2D ? settings2D.x : settings1D;
+    const double left = settings.potential == PotentialType::Box ? settings.box.left : -extent;
+    const double right = settings.potential == PotentialType::Box ? settings.box.right : extent;
     input("Sigma", "##sigma", settings.sigma, 0.1, 0.01, extent * 2.0);
-    input("Packet center", "##center", settings.center, 0.1,
-          settings.potential == PotentialType::Box ? settings.box.left : -extent,
-          settings.potential == PotentialType::Box ? settings.box.right : extent);
-    input("Initial momentum", "##momentum", settings.momentum, 0.1, -100.0, 100.0);
+    input(is2D ? "Packet center X" : "Packet center", "##center", settings.center, 0.1, left, right);
+    if (is2D) input("Packet center Y", "##centerY", settings2D.centerY, 0.1, left, right);
+    input(is2D ? "Initial momentum X" : "Initial momentum", "##momentum", settings.momentum, 0.1, -100.0, 100.0);
+    if (is2D) input("Initial momentum Y", "##momentumY", settings2D.momentumY, 0.1, -100.0, 100.0);
     ImGui::TextUnformatted("Potential");
     const char* potentials[] = {"Particle in a box", "Harmonic oscillator",
                                 "Finite square well", "Finite barrier (tunneling)"};
@@ -120,35 +128,47 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
     switch (settings.potential) {
     case PotentialType::Box: {
         auto& bounds = settings.box;
+        const double minWidth = is2D ? extent / 32.0 : 0.1;
         if (ImGui::BeginTable("##bounds", 2, ImGuiTableFlags_SizingStretchSame)) {
             ImGui::TableNextColumn();
             ImGui::PushItemWidth(-1);
-            input("Left bound", "##left", bounds.left, 0.1, -extent, bounds.right - 0.1);
+            input(is2D ? "Lower (X, Y)" : "Left bound", "##left", bounds.left, 0.1, -extent, bounds.right - minWidth);
             ImGui::PopItemWidth();
             ImGui::TableNextColumn();
             ImGui::PushItemWidth(-1);
-            input("Right bound", "##right", bounds.right, 0.1, bounds.left + 0.1, extent);
+            input(is2D ? "Upper (X, Y)" : "Right bound", "##right", bounds.right, 0.1, bounds.left + minWidth, extent);
             ImGui::PopItemWidth();
             ImGui::EndTable();
         }
         const double center = std::clamp(settings.center, settings.box.left, settings.box.right);
         actions.settingsChanged |= center != settings.center;
         settings.center = center;
-        description = TextFormat("V = 0 for %g < x < %g; V = \u221e outside",
+        if (is2D) {
+            const double y = std::clamp(settings2D.centerY, bounds.left, bounds.right);
+            actions.settingsChanged |= y != settings2D.centerY;
+            settings2D.centerY = y;
+        }
+        description = TextFormat(is2D ? "V = 0 inside the square (%g, %g) on each axis"
+                                      : "V = 0 for %g < x < %g; V = \u221e outside",
                                  settings.box.left, settings.box.right);
         break;
     }
     case PotentialType::Harmonic:
         input("Strength", "##strength", settings.harmonicStrength, 0.1, 0.0, 1000.0);
-        description = TextFormat("V(x) = %g x^2 / 2", settings.harmonicStrength);
+        description = TextFormat(is2D ? "V(x,y) = %g (x^2 + y^2) / 2" : "V(x) = %g x^2 / 2", settings.harmonicStrength);
         break;
     case PotentialType::SquareWell:
     case PotentialType::Barrier: {
         const bool isWell = settings.potential == PotentialType::SquareWell;
         auto& potential = isWell ? settings.well : settings.barrier;
         const double centerLimit = extent - potential.width / 2.0;
-        input("Potential center", "##potentialCenter", potential.center, 0.1, -centerLimit, centerLimit);
-        const double maxWidth = 2.0 * (extent - std::abs(potential.center));
+        input(is2D ? "Potential center X" : "Potential center", "##potentialCenter", potential.center, 0.1, -centerLimit, centerLimit);
+        double maxOffset = std::abs(potential.center);
+        if (is2D && isWell) {
+            input("Potential center Y", "##potentialY", settings2D.wellCenterY, 0.1, -centerLimit, centerLimit);
+            maxOffset = std::max(maxOffset, std::abs(settings2D.wellCenterY));
+        }
+        const double maxWidth = 2.0 * (extent - maxOffset);
         input("Width", "##width", potential.width, 0.1, 0.1, std::max(0.1, maxWidth));
         input(isWell ? "Well height" : "Barrier height", "##height", potential.height, 1.0, 0.0, 1000.0);
         const double left = potential.center - potential.width / 2.0;
@@ -156,6 +176,7 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted) {
         description = isWell
             ? TextFormat("V = 0 for %g < x < %g; V = %g outside", left, right, potential.height)
             : TextFormat("V = %g for %g < x < %g; V = 0 outside", potential.height, left, right);
+        if (is2D && isWell) description = TextFormat("V = 0 inside the square, V = %g outside", potential.height);
         break;
     }
     }

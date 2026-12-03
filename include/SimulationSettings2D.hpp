@@ -1,0 +1,10 @@
+#pragma once
+
+#include "SimulationSettings1D.hpp"
+
+struct SimulationSettings2D {
+    SimulationSettings1D x;
+    double centerY = 0.0;
+    double momentumY = 0.0;
+    double wellCenterY = 0.0;
+};

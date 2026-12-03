@@ -1,6 +1,7 @@
 #pragma once
 
 #include "OrbitCamera.hpp"
+#include "SimulationSettings2D.hpp"
 #include "SimulationControls.hpp"
 #include "WaveFunction2D.hpp"
 #include <memory>
@@ -11,7 +12,11 @@ public:
     Scene2D(float extent = 8.0f, float heightScale = 10.f);
     ~Scene2D();
     WaveFunction2D& AddWaveFunction(int columns = 129, int rows = 129);
-    void Update(double dt);
+    void ApplySettings(const SimulationSettings2D& settings, WaveFunction2D& waveFunction);
+    bool IsSimulationStarted() const { return simulationControls.IsStarted(); }
+    void StartSimulation() { simulationControls.RequestStart(); }
+    void RestartSimulation() { simulationControls.RequestRestart(); }
+    void Update(double dt, int steps = 1);
     void Draw();
 
 private:

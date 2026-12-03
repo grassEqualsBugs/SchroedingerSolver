@@ -1,4 +1,5 @@
 #include "include/Scene2D.hpp"
+#include <cmath>
 
 Scene2D::Scene2D(float extent, float heightScale)
     : extent(extent), heightScale(heightScale) {
@@ -16,10 +17,44 @@ WaveFunction2D& Scene2D::AddWaveFunction(int columns, int rows) {
     return *waveFunctions.back();
 }
 
-void Scene2D::Update(double dt) {
+void Scene2D::ApplySettings(const SimulationSettings2D& settings, WaveFunction2D& wave) {
+    const auto& x = settings.x;
+    wave.SetBounds(-extent, extent);
+    switch (x.potential) {
+    case PotentialType::Box:
+        wave.SetBounds(x.box.left, x.box.right);
+        wave.SetPotential([](double, double) { return 0.0; });
+        break;
+    case PotentialType::Harmonic:
+        wave.SetPotential([&](double px, double py) { return 0.5 * x.harmonicStrength * (px*px + py*py); });
+        break;
+    case PotentialType::SquareWell:
+        wave.SetPotential([&](double px, double py) {
+            return std::abs(px - x.well.center) < x.well.width / 2 &&
+                   std::abs(py - settings.wellCenterY) < x.well.width / 2 ? 0.0 : x.well.height;
+        });
+        break;
+    case PotentialType::Barrier:
+        wave.SetPotential([&](double px, double) {
+            return std::abs(px - x.barrier.center) < x.barrier.width / 2 ? x.barrier.height : 0.0;
+        });
+        break;
+    }
+    wave.InitializeGaussian(x.sigma, {float(x.center), float(settings.centerY)},
+                           {float(x.momentum), float(settings.momentumY)});
+}
+
+void Scene2D::Update(double dt, int steps) {
     orbit.Update();
     if (IsKeyPressed(KEY_W)) wireframe = !wireframe;
+    bool wasStarted = simulationControls.IsStarted();
     if (!simulationControls.Update(waveFunctions)) return;
+    for (const auto& wave : waveFunctions) {
+        int substeps = wave->Substeps(dt);
+        double stepSize = dt / substeps;
+        if (!wasStarted) wave->InitializeEvolution(stepSize);
+        for (int i = 0; i < steps * substeps; i++) wave->Update(stepSize);
+    }
 }
 
 void Scene2D::DrawGrid() {
