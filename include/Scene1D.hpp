@@ -1,16 +1,15 @@
 #pragma once
 
 #include "SimulationControls.hpp"
+#include "SimulationSettings1D.hpp"
 #include "WaveFunction1D.hpp"
 #include <functional>
 #include <memory>
 #include <vector>
 
-struct SimulationSettings1D;
-
 class Scene1D {
 public:
-    Scene1D(float extent = 8.0f, float heightScale = 10.f, int sampleCount = 513);
+    Scene1D(float extent = defaultExtent, float heightScale = 10.f, int sampleCount = 513);
     ~Scene1D();
     WaveFunction1D& AddWaveFunction(double mass = 1);
     void ApplySettings(const SimulationSettings1D& settings, WaveFunction1D& waveFunction);

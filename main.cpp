@@ -4,15 +4,14 @@
 #include "include/raylib.h"
 
 static int RunSimulation() {
-    constexpr float extent = 8.f;
     constexpr double dt = 1.f / 1100;
     constexpr int steps = 30;
 
-    ControlsWindow controls(extent);
+    ControlsWindow controls(defaultExtent);
     if (!controls.IsReady()) return 1;
 
-    Scene1D scene1D(extent);
-    Scene2D scene2D(extent);
+    Scene1D scene1D(defaultExtent);
+    Scene2D scene2D(defaultExtent);
     auto& wave1D = scene1D.AddWaveFunction();
     auto& wave2D = scene2D.AddWaveFunction();
     scene1D.ApplySettings(controls.GetSettings(), wave1D);

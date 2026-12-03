@@ -9,12 +9,8 @@
 #include <algorithm>
 #include <cmath>
 
-ControlsWindow::ControlsWindow(float extent) : extent(extent) {
-    settings1D.box = {-extent, extent};
-    settings1D.well.width = extent;
-    settings1D.barrier.width = extent / 8.0;
-    settings2D.x = settings1D;
-    settings2D.barrierWidthY = 2.0 * extent;
+ControlsWindow::ControlsWindow(float extent)
+    : extent(extent), settings1D(extent), settings2D(extent) {
     simulationWindow = glfwGetCurrentContext();
     if (!simulationWindow) return;
 

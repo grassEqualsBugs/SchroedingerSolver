@@ -3,7 +3,7 @@
 #include <cmath>
 
 Scene2D::Scene2D(float extent, float heightScale)
-    : extent(extent), heightScale(heightScale) {
+    : extent(extent), heightScale(heightScale), settings(extent) {
     font = LoadFontEx(TextFormat("%sassets/fonts/DejaVuSans.ttf", GetApplicationDirectory()), 48, nullptr, 0);
     SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
 }

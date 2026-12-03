@@ -11,7 +11,7 @@ public:
     WaveFunction2D(const WaveFunction2D&) = delete;
     WaveFunction2D& operator=(const WaveFunction2D&) = delete;
 
-    void InitializeGaussian(double sigma = 1.2, Vector2 center = {}, Vector2 momentum = {});
+    void InitializeGaussian(double sigma, Vector2 center = {}, Vector2 momentum = {});
     void SetBounds(double left, double right);
     void SetPotential(const std::function<double(double, double)>& functionOfPosition);
     int Substeps(double dt) const;
@@ -21,7 +21,7 @@ public:
     std::vector<std::complex<double>>& GetSamples();
     Vector2 GetPosition(int x, int y);
 
-    void Draw(float heightScale = 12.0f, bool wireframe = false);
+    void Draw(float heightScale, bool wireframe = false);
 
 private:
 	void LoadMesh();
