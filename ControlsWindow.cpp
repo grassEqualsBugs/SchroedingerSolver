@@ -7,8 +7,11 @@
 #include "include/ControlsWindow.hpp"
 #include "include/raylib.h"
 #include <algorithm>
+#include <cfloat>
 #include <cmath>
 
+// all controls stuff (this and ControlsWindow.hpp) is written by claude btw
+// im not tryna learn DearImGUI...
 ControlsWindow::ControlsWindow(float extent)
     : extent(extent), settings1D(extent), settings2D(extent) {
     simulationWindow = glfwGetCurrentContext();
@@ -82,7 +85,34 @@ bool ControlsWindow::ShouldClose() const {
     return !window || glfwWindowShouldClose(window);
 }
 
-ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted, bool paused) {
+static bool EditPacketList(std::vector<Gaussian>& packets, int& selected) {
+    ImGui::Separator();
+    ImGui::SetNextItemWidth(-125);
+    int count = static_cast<int>(packets.size());
+    if (ImGui::BeginCombo("##packet", TextFormat("Packet %d of %d", selected+1, count))) {
+        for(int i=0; i<count; i++) {
+            if (ImGui::Selectable(TextFormat("Packet %d", i+1), selected==i)) selected = i;
+            if (selected==i) ImGui::SetItemDefaultFocus();
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    bool add = ImGui::Button("Add", ImVec2(45,0));
+    ImGui::SameLine();
+    ImGui::BeginDisabled(count==1);
+    bool remove = ImGui::Button("Remove", ImVec2(-1, 0));
+    ImGui::EndDisabled();
+    if (add) {
+        packets.emplace_back();
+        selected = count;
+    } else if (remove) {
+        packets.erase(packets.begin()+selected);
+        selected = std::min(selected, count-2);
+    }
+    return add || remove;
+}
+
+ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted, bool paused, bool hasWave) {
     Actions actions;
     glfwMakeContextCurrent(window);
     ImGui_ImplOpenGL3_NewFrame();
@@ -94,10 +124,12 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted, bool paused
                  ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
     ImGui::BeginDisabled(simulationStarted);
     ImGui::PushItemWidth(-1);
-    auto input = [&](const char* label, const char* id, double& value, double step, double minimum, double maximum) {
+    auto input = [&](const char* label, const char* id, double& value, double step,
+                     double minimum, double maximum, const char* format = "%.3f") {
         ImGui::TextUnformatted(label);
+        ImGui::SetNextItemWidth(-1);
         double previous = value;
-        if (!ImGui::InputDouble(id, &value, step, step * 10.0, "%.3f")) return;
+        if (!ImGui::InputDouble(id, &value, step, step*10.0, format)) return;
         value = std::isfinite(value) ? std::clamp(value, minimum, maximum) : previous;
         actions.settingsChanged |= value != previous;
     };
@@ -108,11 +140,30 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted, bool paused
     auto& settings = is2D ? settings2D.x : settings1D;
     const double left = settings.potential == PotentialType::Box ? settings.box.left : -extent;
     const double right = settings.potential == PotentialType::Box ? settings.box.right : extent;
-    input("Sigma", "##sigma", settings.sigma, 0.1, 0.01, extent * 2.0);
-    input(is2D ? "Packet center X" : "Packet center", "##center", settings.center, 0.1, left, right);
-    if (is2D) input("Packet center Y", "##centerY", settings2D.centerY, 0.1, left, right);
-    input(is2D ? "Initial momentum X" : "Initial momentum", "##momentum", settings.momentum, 0.1, -100.0, 100.0);
-    if (is2D) input("Initial momentum Y", "##momentumY", settings2D.momentumY, 0.1, -100.0, 100.0);
+    int& current = is2D ? selected2D : selected1D;
+    actions.settingsChanged = EditPacketList(settings.packets, current);
+    auto& packet = settings.packets[current];
+    if (ImGui::BeginTable("##packetFields", 2, ImGuiTableFlags_SizingStretchSame)) {
+        ImGui::TableNextColumn();
+        input(is2D ? "Center X" : "Center", "##center", packet.centerX, 0.1, left, right);
+        if (is2D) {
+            ImGui::TableNextColumn();
+            input("Center Y", "##centerY", packet.centerY, 0.1, left, right);
+        }
+        ImGui::TableNextColumn();
+        input(is2D ? "Momentum X" : "Momentum", "##momentum", packet.momentumX, 0.1, -100, 100);
+        if (is2D) {
+            ImGui::TableNextColumn();
+            input("Momentum Y", "##momentumY", packet.momentumY, 0.1, -100, 100);
+        }
+        ImGui::TableNextColumn();
+        input("Sigma", "##sigma", packet.sigma, 0.1, 0.01, extent*2);
+        ImGui::TableNextColumn();
+        input("Amplitude", "##amplitude", packet.amplitude, 0.1, 0, 100);
+        ImGui::EndTable();
+    }
+    input("Phase (rad)", "##phase", packet.phase, 0.1, -DBL_MAX, DBL_MAX, "%.15g");
+    ImGui::Separator();
     ImGui::TextUnformatted("Potential");
     const char* potentials[] = {"Particle in a box", "Harmonic oscillator",
                                 "Finite square well", "Finite barrier (tunneling)"};
@@ -128,22 +179,14 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted, bool paused
         const double minWidth = is2D ? extent / 32.0 : 0.1;
         if (ImGui::BeginTable("##bounds", 2, ImGuiTableFlags_SizingStretchSame)) {
             ImGui::TableNextColumn();
-            ImGui::PushItemWidth(-1);
-            input(is2D ? "Lower (X, Y)" : "Left bound", "##left", bounds.left, 0.1, -extent, bounds.right - minWidth);
-            ImGui::PopItemWidth();
+            input(is2D ? "Lower (X, Y)" : "Left bound", "##left", bounds.left, 0.1, -extent, bounds.right-minWidth);
             ImGui::TableNextColumn();
-            ImGui::PushItemWidth(-1);
-            input(is2D ? "Upper (X, Y)" : "Right bound", "##right", bounds.right, 0.1, bounds.left + minWidth, extent);
-            ImGui::PopItemWidth();
+            input(is2D ? "Upper (X, Y)" : "Right bound", "##right", bounds.right, 0.1, bounds.left+minWidth, extent);
             ImGui::EndTable();
         }
-        const double center = std::clamp(settings.center, settings.box.left, settings.box.right);
-        actions.settingsChanged |= center != settings.center;
-        settings.center = center;
-        if (is2D) {
-            const double y = std::clamp(settings2D.centerY, bounds.left, bounds.right);
-            actions.settingsChanged |= y != settings2D.centerY;
-            settings2D.centerY = y;
+        for (auto& p : settings.packets) {
+            p.centerX = std::clamp(p.centerX, bounds.left, bounds.right);
+            if (is2D) p.centerY = std::clamp(p.centerY, bounds.left, bounds.right);
         }
         description = TextFormat(is2D ? "V = 0 inside the square (%g, %g) on each axis"
                                       : "V = 0 for %g < x < %g; V = \u221e outside",
@@ -192,12 +235,15 @@ ControlsWindow::Actions ControlsWindow::Draw(bool simulationStarted, bool paused
         actions.togglePause = ImGui::Button(paused ? "Resume (Space)" : "Pause (Space)", ImVec2(-1, 0));
         actions.restart = ImGui::Button("Restart / Edit", ImVec2(-1, 0));
     } else {
+        if (!hasWave) ImGui::TextUnformatted("Zero wave function");
+        ImGui::BeginDisabled(!hasWave);
         actions.start = ImGui::Button("Start Simulation", ImVec2(-1, 0));
+        ImGui::EndDisabled();
     }
     if (!ImGui::GetIO().WantTextInput && !ImGui::IsAnyItemActive()) {
         if (ImGui::Shortcut(ImGuiKey_Space)) {
             if (simulationStarted) actions.togglePause = true;
-            else actions.start = true;
+            else actions.start = hasWave;
         }
         actions.restart |= simulationStarted && ImGui::IsKeyPressed(ImGuiKey_R, false);
     }

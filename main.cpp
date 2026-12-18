@@ -4,8 +4,8 @@
 #include "include/raylib.h"
 
 static int RunSimulation() {
-    constexpr double dt = 1.f / 1100;
-    constexpr int steps = 30;
+    constexpr double dt = 1.f / 2500;
+    constexpr int steps = 150;
 
     ControlsWindow controls(defaultExtent);
     if (!controls.IsReady()) return 1;
@@ -20,7 +20,8 @@ static int RunSimulation() {
     while (!WindowShouldClose() && !controls.ShouldClose()) {
         bool started = controls.Is2D() ? scene2D.IsSimulationStarted() : scene1D.IsSimulationStarted();
         bool paused = controls.Is2D() ? scene2D.IsPaused() : scene1D.IsPaused();
-        const auto actions = controls.Draw(started, paused);
+        bool hasWave = controls.Is2D() ? wave2D.HasWave():wave1D.HasWave();
+        const auto actions = controls.Draw(started, paused, hasWave);
         auto update = [&](auto& scene, auto& wave, const auto& settings) {
             if (actions.settingsChanged) scene.ApplySettings(settings, wave);
             if (actions.start) scene.StartSimulation();

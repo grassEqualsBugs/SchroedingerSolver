@@ -9,7 +9,7 @@ make
 ```
 
 ## Controls
-Use the Controls window to switch between 1D and 2D, set the initial position, momentum and width of the wave packet, and choose a potential (particle in a box, harmonic oscillator, finite square well/finite barrier).
+Use the Controls window to switch between 1D and 2D and choose a potential (particle in a box, harmonic oscillator, finite square well/finite barrier). Adding multiple packets is also supported.
 
 - Space: Start/Pause/Resume the simulation
 - R: Reset the simulation and edit the initial conditions

@@ -1,11 +1,26 @@
 #include "include/WaveEvolution.hpp"
+#include <cmath>
 
 WaveEvolution::WaveEvolution(int sampleCount)
     : samples(sampleCount), probabilityDensity(sampleCount), real(sampleCount), imag(sampleCount) {}
 
 void WaveEvolution::SetSamples(const std::vector<std::complex<double>>& values) {
     samples = values;
-    for (int i = 0; i < samples.size(); i++) probabilityDensity[i] = std::norm(samples[i]);
+    hasWave = false;
+    for (int i=0; i<samples.size(); i++) {
+        probabilityDensity[i] = std::norm(samples[i]);
+        if (probabilityDensity[i]>0) hasWave = true;
+    }
+}
+
+void WaveEvolution::SetNormalizedSamples(std::vector<std::complex<double>>& values, double cellSize) {
+    double probability = 0;
+    for (auto value : values) probability += std::norm(value)*cellSize;
+
+    // avoid dividing by 0
+    double scale = probability>1e-24 ? 1/std::sqrt(probability) : 0;
+    for (auto& value : values) value *= scale;
+    SetSamples(values);
 }
 
 // Visscher's staggered time step: https://www.researchgate.net/publication/253168396_A_fast_explicit_algorithm_for_the_time-dependent_Schrodinger_equation

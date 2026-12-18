@@ -20,7 +20,7 @@ public:
 
     bool IsReady() const { return rendererReady; }
     bool ShouldClose() const;
-    Actions Draw(bool simulationStarted, bool paused);
+    Actions Draw(bool simulationStarted, bool paused, bool hasWave);
     bool DisplayAveragePosition() const { return displayAveragePosition; }
     bool Is2D() const { return is2D; }
     const SimulationSettings2D& GetSettings2D() const { return settings2D; }
@@ -30,6 +30,7 @@ private:
     float extent;
     bool displayAveragePosition = false;
     bool is2D = true;
+    int selected1D = 0, selected2D = 0;
     SimulationSettings1D settings1D;
     SimulationSettings2D settings2D;
     GLFWwindow* simulationWindow = nullptr;

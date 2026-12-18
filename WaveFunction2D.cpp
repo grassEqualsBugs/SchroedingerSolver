@@ -60,20 +60,14 @@ void WaveFunction2D::Update(double dt) {
     meshDirty = true;
 }
 
-void WaveFunction2D::InitializeGaussian(double sigma, Vector2 center, Vector2 momentum) {
+void WaveFunction2D::InitializeGaussians(const std::vector<Gaussian>& packets) {
     std::vector<std::complex<double>> values(samples.size());
-    double probability = 0.0;
-    for (int i = 0; i < values.size(); i++) {
+    for(int i=0; i<values.size(); i++) {
         if (!IsInterior(i)) continue;
-        Vector2 p = GetPosition(i % columns, i / columns);
-        double x = p.x - center.x, y = p.y - center.y;
-        double amplitude = std::exp(-(x*x + y*y) / (4.0 * sigma * sigma));
-        values[i] = std::polar(amplitude, momentum.x * x + momentum.y * y);
-        probability += amplitude * amplitude;
+        Vector2 p = GetPosition(i%columns, i/columns);
+        for (const auto& packet : packets) values[i] += packet.Value(p.x,p.y);
     }
-    probability *= dx * dy;
-    for (auto& value : values) value /= std::sqrt(probability);
-    SetSamples(values);
+    SetNormalizedSamples(values, dx*dy);
 }
 
 void WaveFunction2D::SetSamples(const std::vector<std::complex<double>>& values) {

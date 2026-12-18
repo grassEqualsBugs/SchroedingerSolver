@@ -13,7 +13,6 @@ Scene2D::~Scene2D() {
     UnloadFont(font);
 }
 
-// ******does not account for interference yet******
 WaveFunction2D& Scene2D::AddWaveFunction(int columns, int rows) {
     waveFunctions.push_back(std::make_unique<WaveFunction2D>(columns, rows, extent));
     return *waveFunctions.back();
@@ -45,8 +44,7 @@ void Scene2D::ApplySettings(const SimulationSettings2D& settings, WaveFunction2D
         });
         break;
     }
-    wave.InitializeGaussian(x.sigma, {float(x.center), float(settings.centerY)},
-                           {float(x.momentum), float(settings.momentumY)});
+    wave.InitializeGaussians(x.packets);
 }
 
 void Scene2D::Update(double dt, int steps) {

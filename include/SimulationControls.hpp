@@ -27,6 +27,7 @@ public:
         if (!simulationStarted && start) {
             initialSamples.clear();
             for (const auto& waveFunction : waveFunctions) {
+                if (!waveFunction->HasWave()) return false;
                 initialSamples.push_back(waveFunction->GetSamples());
             }
             simulationStarted = true;

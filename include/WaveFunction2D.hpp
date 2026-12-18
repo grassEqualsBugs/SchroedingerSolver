@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Gaussian.hpp"
 #include "raylib.h"
 #include "WaveEvolution.hpp"
 #include <functional>
@@ -11,13 +12,13 @@ public:
     WaveFunction2D(const WaveFunction2D&) = delete;
     WaveFunction2D& operator=(const WaveFunction2D&) = delete;
 
-    void InitializeGaussian(double sigma, Vector2 center = {}, Vector2 momentum = {});
+    void InitializeGaussians(const std::vector<Gaussian>& packets);
     void SetBounds(double left, double right);
     void SetPotential(const std::function<double(double, double)>& functionOfPosition);
     int Substeps(double dt) const;
     void InitializeEvolution(double dt);
     void Update(double dt);
-    void SetSamples(const std::vector<std::complex<double>>& values);
+    void SetSamples(const std::vector<std::complex<double>>& values) override;
     std::vector<std::complex<double>>& GetSamples();
     Vector2 GetPosition(int x, int y);
 

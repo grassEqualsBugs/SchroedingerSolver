@@ -15,7 +15,6 @@ Scene1D::~Scene1D() {
     UnloadFont(font);
 }
 
-// ******does not account for interference yet******
 WaveFunction1D& Scene1D::AddWaveFunction(double mass) {
     waveFunctions.push_back(std::make_unique<WaveFunction1D>(sampleCount, extent, mass));
     waveFunctions.back()->SetBounds(leftWall, rightWall);
@@ -37,7 +36,7 @@ void Scene1D::ApplySettings(const SimulationSettings1D& settings, WaveFunction1D
         SetBarrierPotential(settings.barrier.center, settings.barrier.width, settings.barrier.height);
         break;
     }
-    waveFunction.InitializeGaussian(settings.sigma, settings.center, settings.momentum);
+    waveFunction.InitializeGaussians(settings.packets);
 }
 
 void Scene1D::SetPotential(const std::function<double(double)>& functionOfPosition, double leftWall, double rightWall) {

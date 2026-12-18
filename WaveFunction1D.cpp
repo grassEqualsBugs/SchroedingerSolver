@@ -1,6 +1,5 @@
 #include "include/WaveFunction1D.hpp"
 #include "include/raylib.h"
-#include <cmath>
 
 WaveFunction1D::WaveFunction1D(int sampleCount, float extent, double mass)
     : WaveEvolution(sampleCount), sampleCount(sampleCount), extent(extent), mass(mass),
@@ -21,20 +20,13 @@ void WaveFunction1D::SetBounds(double left, double right) {
     lastInterior = last;
 }
 
-void WaveFunction1D::InitializeGaussian(double sigma, double center, double momentum) {
+void WaveFunction1D::InitializeGaussians(const std::vector<Gaussian>& packets) {
     std::vector<std::complex<double>> values(sampleCount);
-    double probability = 0.0;
-    for (int x = firstInterior; x <= lastInterior; x++) {
-        double distance = (GetPosition(x) - center) / sigma;
-        double amplitude = std::exp(-distance * distance / 4.0);
-        double phase = momentum * (GetPosition(x) - center);
-        values[x] = std::polar(amplitude, phase); // Problem Set 4, Exercise 4.2.3!!!
-
-        probability += amplitude * amplitude;
+    for (int i=firstInterior; i<=lastInterior; i++) {
+        double x = GetPosition(i);
+        for (const auto& packet : packets) values[i] += packet.Value(x);
     }
-    probability *= dx;
-    for (auto& value : values) value /= std::sqrt(probability);
-    SetSamples(values);
+    SetNormalizedSamples(values, dx);
 }
 
 double WaveFunction1D::ApplyHamiltonian(const std::vector<double>& component, int j, const std::vector<double>& potential) const {
